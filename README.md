@@ -14,6 +14,11 @@ This public site is pre-loaded with **10 sample employees only** (e.g. Alex Rive
 You can load your own staff list with **Upload Staff (Excel / CSV) / 上传名单** — the file is read inside your own browser and stored in your browser's localStorage; nothing is uploaded to any server.
 你可以用 **上传名单 (Excel / CSV)** 导入自己的名单：文件只在你自己的浏览器里读取并保存在本地，不会上传到任何服务器。
 
+## Cloud sync (Google Sheets) / 云端同步
+
+Optional: records can be synced live across phones and computers through a free Google Apps Script Web App that writes to a Google Sheet (columns: record_id, date, department, staff_name, staff_id, pda_number, key_number, issued_by, issued_at, status, returned_at, returned_by). Click the sync pill (top bar) to paste your Web App URL, test it, and copy a share link that connects other Leads automatically. Without it, data stays only in the browser.
+可选：通过免费的 Google Apps Script 网页应用把记录实时同步到 Google Sheet，多台手机/电脑共享借出与回收状态。点击顶部同步标签粘贴 Web App 网址、测试连接，并复制分享链接，其他 Lead 打开即自动连接。未连接时数据只保存在本机浏览器。
+
 ## Files
 
 - `index.html` — the whole app (no build step).
