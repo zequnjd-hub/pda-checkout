@@ -1,6 +1,6 @@
-# PDA Checkout Demo / PDA 领取发放 Demo
+# PDA Checkout & Return / PDA 领用与回收
 
-**Live demo / 在线演示:** https://zequnjd-hub.github.io/pda-checkout-demo/
+**Live site / 在线地址:** https://zequnjd-hub.github.io/pda-checkout/
 
 A single-file, bilingual (中 / EN) web app for warehouse shift leads to hand out and collect PDAs.
 
@@ -8,8 +8,8 @@ A single-file, bilingual (中 / EN) web app for warehouse shift leads to hand ou
 
 ## Sample data / 示例数据
 
-This public demo is pre-loaded with **10 sample employees only** (e.g. Alex Rivera). No real employee data is included.
-本公开演示只预置 **10 个示例员工**，不包含任何真实员工信息。
+This public site is pre-loaded with **10 sample employees only** (e.g. Alex Rivera). No real employee data is included.
+本公开站点只预置 **10 个示例员工**，不包含任何真实员工信息。
 
 You can load your own staff list with **Upload Staff (Excel / CSV) / 上传名单** — the file is read inside your own browser and stored in your browser's localStorage; nothing is uploaded to any server.
 你可以用 **上传名单 (Excel / CSV)** 导入自己的名单：文件只在你自己的浏览器里读取并保存在本地，不会上传到任何服务器。

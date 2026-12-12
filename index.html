@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PDA 批量发放 · Demo</title>
+<title>PDA 领用与回收</title>
 <style>
 :root{--bg:#f7f8fa;--card:#fff;--bd:#e3e6ec;--tx:#1b1f29;--mu:#6b7280;--pr:#3370ff;--prd:#2a5ad6;--prl:#eaf1ff;--am:#b45309;--aml:#fff7e6;--amb:#f5c26b;--rd:#c62828;--rdl:#fdecec;--rdb:#f1a1a1;--gr:#15803d;--grl:#e8f7ee;--r:10px}
 *{box-sizing:border-box}
@@ -150,7 +150,7 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
 }
 </style>
 </head>
-<body><div style="background:#fff7e0;border-bottom:1px solid #f0d58a;color:#7a5b00;font:12px/1.4 system-ui;padding:6px 12px;text-align:center">Demo with SAMPLE staff data only · 示例数据仅供演示 — use Upload Staff / 上传名单 to load your own list (stays in your browser)</div>
+<body><div style="background:#fff7e0;border-bottom:1px solid #f0d58a;color:#7a5b00;font:12px/1.4 system-ui;padding:6px 12px;text-align:center">Pre-loaded with SAMPLE staff data only · 当前预置的是示例人员 — use Upload Staff / 上传名单 to load your own list (stays in your browser)</div>
 <header class="top"><div class="hwrap">
  <div class="brand">📟 <span data-i18n="brand"></span><small data-i18n="brandSub"></small></div>
  <nav id="nav">
@@ -272,7 +272,7 @@ function toast(m){var el=$('#toast');el.textContent=m;el.classList.add('on');cle
 /* ---------- i18n ---------- */
 var I={
 zh:{
- title:'PDA 批量发放 · Demo',brand:'PDA 批量发放',brandSub:'Demo · 数据仅保存在本机浏览器',
+ title:'PDA 领用与回收',brand:'PDA 领用与回收',brandSub:'数据仅保存在本机浏览器',
  tabIssue:'开班发放',tabReturn:'回收闭环',tabRecords:'历史留痕',tabStaff:'人员名单',
  stLbl:'状态',stOut:'待回收',stRet:'已回收',thRetAt:'回收时间',thRetBy:'回收人',thNote:'备注',
  sumIssued:'总借出',sumRet:'已回收',sumOut:'待回收',selAll:'全选',selN:'已选 {0} 条',showRet:'显示已回收',
@@ -286,7 +286,7 @@ zh:{
  kbHint:'键盘：Enter / Tab 依次跳转 领取人 → PDA # → (key #) → 下一行；↑↓ 选择人名，Enter 确认。',
  allDates:'全部日期',all:'全部',searchLbl:'搜索 姓名 / PDA # / key #',phSearch:'搜索…',
  viewGroup:'按部门分组',viewList:'明细列表',exportCsv:'导出 CSV',copy:'一键复制',
- delHint:'「删除」仅 demo 可用；正式版将对 Lead 锁定删除权限，仅管理员可操作。',
+ delHint:'「删除」当前可用；正式上线后将对 Lead 锁定删除权限，仅管理员可操作。',
  nRecords:'共 {0} 条',nGroup:'{0} 条',noRecords:'暂无记录',del:'删除',
  thTime:'提交时间',
  staffList:'名单',totalPeople:'共 {0} 人',showing:' · 显示 {0}',reset:'恢复默认名单',phSearchStaff:'搜索 姓名 / 工号 / 岗位 / 劳务…',noMatchList:'无匹配',
@@ -302,7 +302,7 @@ zh:{
  eNone:'没有可提交的记录',eNoneB:'请至少填写一组 领取人 + PDA #。',
  rowN:'第{0}行',cDup:'发现 {0} 组疑似重复：\n\n{1}\n\n仍然要全部提交吗？',
  okT:'✅ 已成功提交 {0} 组',okDate:'日期 {0}',okDept:'部门 {0}',okLead:'发放人 {0}',okKeys:'含 key # {0} 条',okDup:'其中 {0} 组为确认后的重复',okEnd:'批次已重置，可开始下一班。',
- cClear:'清空本批所有已填内容？',cDelRec:'确认删除这条记录？\n（正式版将对 Lead 锁定删除权限，仅 demo 可删）',deleted:'已删除',
+ cClear:'清空本批所有已填内容？',cDelRec:'确认删除这条记录？\n（正式版将对 Lead 锁定删除权限，当前版本可删）',deleted:'已删除',
  noExport:'没有可导出的记录',exported:'已导出 {0} 条',noCopy:'没有可复制的记录',copied:'已复制 {0} 条，可直接粘贴到 Lark / Google Sheets',copyFail:'复制失败，请使用导出 CSV',
  csvHead:['PDA #','领取人','key #','日期','部门','发放人','提交时间','状态','回收时间','回收人','备注'],
  storeFail:'⚠ 本地存储失败（可能是隐私模式）',
@@ -317,7 +317,7 @@ zh:{
  confirm:'确认导入',cancel:'取消',impDone:'导入完成：新增 {0}，更新 {1}，共 {2} 人',impDoneRep:'已覆盖名单，共 {0} 人',noValid:'没有可导入的有效人员'
 },
 en:{
- title:'PDA Batch Checkout · Demo',brand:'PDA Batch Checkout',brandSub:'Demo · Data stays in this browser only',
+ title:'PDA Checkout & Return',brand:'PDA Checkout & Return',brandSub:'Data stays in this browser only',
  tabIssue:'Shift Issue',tabReturn:'Return',tabRecords:'History',tabStaff:'Staff',
  stLbl:'Status',stOut:'Out',stRet:'Returned',thRetAt:'Returned At',thRetBy:'Returned By',thNote:'Note',
  sumIssued:'Issued',sumRet:'Returned',sumOut:'Unreturned',selAll:'Select All',selN:'{0} selected',showRet:'Show returned',
@@ -331,7 +331,7 @@ en:{
  kbHint:'Keyboard: Enter / Tab moves Borrower → PDA # → (key #) → next row; ↑↓ to pick a name, Enter to confirm.',
  allDates:'All dates',all:'All',searchLbl:'Search name / PDA # / key #',phSearch:'Search…',
  viewGroup:'Group by dept',viewList:'Flat list',exportCsv:'Export CSV',copy:'Copy',
- delHint:'"Delete" is demo-only; in production, deletion is locked for Leads and limited to admins.',
+ delHint:'"Delete" is available now; in production, deletion is locked for Leads and limited to admins.',
  nRecords:'{0} records',nGroup:'{0} records',noRecords:'No records yet',del:'Delete',
  thTime:'Submitted at',
  staffList:'Staff',totalPeople:'{0} people',showing:' · showing {0}',reset:'Reset to default',phSearchStaff:'Search name / ID / position / agency…',noMatchList:'No match',
@@ -347,7 +347,7 @@ en:{
  eNone:'Nothing to submit',eNoneB:'Fill in at least one Borrower + PDA # pair.',
  rowN:'Row {0}',cDup:'{0} possible duplicate(s) found:\n\n{1}\n\nSubmit all anyway?',
  okT:'✅ Submitted {0} record(s)',okDate:'Date {0}',okDept:'Department {0}',okLead:'Lead {0}',okKeys:'{0} with key #',okDup:'{0} confirmed duplicate(s)',okEnd:'Batch reset — ready for the next shift.',
- cClear:'Clear everything entered in this batch?',cDelRec:'Delete this record?\n(In production, deletion is locked for Leads — demo only)',deleted:'Deleted',
+ cClear:'Clear everything entered in this batch?',cDelRec:'Delete this record?\n(In production, deletion will be locked for Leads)',deleted:'Deleted',
  noExport:'No records to export',exported:'Exported {0} record(s)',noCopy:'No records to copy',copied:'Copied {0} record(s) — paste straight into Lark / Google Sheets',copyFail:'Copy failed — please use Export CSV',
  csvHead:['PDA #','Borrower','Key #','Date','Department','Lead','Submitted At','Status','Returned At','Returned By','Note'],
  storeFail:'⚠ Local storage failed (private mode?)',
