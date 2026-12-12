@@ -778,8 +778,8 @@ function renderReturn(){
  var m=retMatches(),outL=m.filter(function(r){return r.status==='out'}),retL=m.filter(function(r){return r.status==='returned'});
  retL.sort(function(a,b){return (a.returnedAt||'')<(b.returnedAt||'')?1:-1});
  outL.sort(function(a,b){return a.ts<b.ts?1:a.ts>b.ts?-1:0});
- var vis={};outL.forEach(function(r){vis[r.id]=1});
- Object.keys(rt.sel).forEach(function(k){if(!vis[k])delete rt.sel[k]});
+ var stillOut={};records.forEach(function(r){if(r.status!=='returned')stillOut[r.id]=1});
+ Object.keys(rt.sel).forEach(function(k){if(!stillOut[k])delete rt.sel[k]});
  rt.vis=outL.map(function(r){return r.id});
  $('#sumI').textContent=m.length;$('#sumR').textContent=retL.length;$('#sumU').textContent=outL.length;
  var showRet=$('#tShowRet').checked,list=showRet?outL.concat(retL):outL,h='';
@@ -856,7 +856,15 @@ function setSubmitting(on){sy.submitting=on;var b=$('#submit');b.disabled=on;b.i
 var SYNC_KEY='pda.sync.url';
 var URL_RE=/^https:\/\/script\.google\.com\/(?:macros\/s\/[\w-]+|a\/macros\/[^\/\s]+\/s\/[\w-]+)\/exec$/;
 function validSyncUrl(u){return URL_RE.test(String(u||'').trim())}
-var syncUrl=lsGet(SYNC_KEY,'');if(typeof syncUrl!=='string'||!validSyncUrl(syncUrl))syncUrl='';
+var DEFAULT_SYNC_URL='https://script.google.com/macros/s/AKfycbyazA1jB5jMZ4IWdACXgt3tphUmZCiVQkW8VmTE6jH19LP4Ab7DuAPUl2xhehx_QMcB/exec';
+var OFF_KEY='pda.sync.off'; // set when the user explicitly disconnects; otherwise the built-in default URL is used
+function savedSyncUrl(){
+ var s=lsGet(SYNC_KEY,'');
+ if(typeof s==='string'&&validSyncUrl(s))return s;
+ if(lsGet(OFF_KEY,false)===true)return '';
+ return DEFAULT_SYNC_URL;
+}
+var syncUrl=savedSyncUrl();
 var sy={state:'',loading:false,last:'',lastMs:0,err:'',p:null,ver:0,writing:0,submitting:false,retBusy:false,revBusy:false,badLink:false};
 var syOpen=false,syDraft='',syMsg=null;
 // auto-connect via ?sync=<url>
@@ -864,7 +872,7 @@ var syOpen=false,syDraft='',syMsg=null;
  try{
   var sp=new URLSearchParams(location.search);if(!sp.has('sync'))return;
   var u=(sp.get('sync')||'').trim();
-  if(validSyncUrl(u)){syncUrl=u;lsSet(SYNC_KEY,u)}else sy.badLink=true;
+  if(validSyncUrl(u)){syncUrl=u;lsSet(SYNC_KEY,u);lsSet(OFF_KEY,false)}else sy.badLink=true;
   sp.delete('sync');var qs=sp.toString();
   try{history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)}catch(e){}
  }catch(e){}
@@ -946,7 +954,10 @@ function updateSyncUI(){
 }
 $('#syncPill').addEventListener('click',openSync);
 $('#syncRefresh').addEventListener('click',function(){refreshCloud(false)});
-setInterval(function(){if(syncUrl&&curTab==='return'&&!document.hidden)refreshCloud(true)},60000);
+setInterval(function(){if(syncUrl&&!document.hidden)refreshCloud(true)},25000);
+document.addEventListener('visibilitychange',function(){if(syncUrl&&!document.hidden)refreshCloud(true)});
+window.addEventListener('focus',function(){if(syncUrl)refreshCloud(true)});
+window.addEventListener('online',function(){if(syncUrl)refreshCloud(true)});
 
 /* sync settings modal */
 function openSync(){syDraft=syncUrl;syMsg=null;syOpen=true;renderSyncModal();$('#ovSync').classList.remove('hide')}
@@ -986,12 +997,13 @@ $('#mdSync').addEventListener('click',function(e){
  else if(id==='sySave'){
   var v=syInput();syDraft=v;
   if(!validSyncUrl(v)){setSyMsg('err',function(){return t('badUrl')});return}
-  if(v!==syncUrl){staffSrcCloud=false;setPending(false);syncUrl=v;lsSet(SYNC_KEY,v);sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false}
+  if(v!==syncUrl){staffSrcCloud=false;setPending(false);syncUrl=v;lsSet(SYNC_KEY,v);lsSet(OFF_KEY,false);sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false}
   closeSync();updateSyncUI();renderRecords();toast(t('saved'));refreshCloud(false);
  }
  else if(id==='syDisc'){
   if(!confirm(t('cDisc')))return;
   try{localStorage.removeItem(SYNC_KEY)}catch(er){}
+  lsSet(OFF_KEY,true);
   syncUrl='';staffSrcCloud=false;setPending(false);syDraft='';sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false;
   closeSync();updateSyncUI();renderRecords();renderReturn();refresh();toast(t('discDone'));
  }
