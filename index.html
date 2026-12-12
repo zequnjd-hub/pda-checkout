@@ -239,13 +239,16 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
  <div class="scard">
   <div class="card">
    <div class="bar" style="margin-top:0"><b><span data-i18n="staffList"></span> <span id="sCount" class="chip"></span></b><button class="btn sm" id="sReset" data-i18n="reset"></button></div>
+   <div id="sSrc" class="hint hide" style="margin:0 0 6px"></div>
+   <div id="sPendRow" class="hide" style="margin:0 0 8px"><span id="sPend" class="hint" style="color:#b45309"></span> <button class="btn sm" id="sSyncBtn"></button></div>
    <input type="search" id="sQ" data-i18n-ph="phSearchStaff" style="margin-bottom:8px">
    <div class="slist" id="sList"></div>
   </div>
   <div>
    <div class="card"><b data-i18n="uploadTitle"></b>
     <div class="hint" style="margin:4px 0 8px" data-i18n="uploadHint"></div>
-    <button class="btn pri" id="upBtn" data-i18n="uploadFull"></button></div>
+    <button class="btn pri" id="upBtn" data-i18n="uploadFull"></button>
+    <button class="btn hide" id="sPushBtn" style="margin-left:6px"></button></div>
    <div class="card"><b data-i18n="addTitle"></b>
     <div style="display:grid;gap:8px;margin-top:8px">
      <input type="text" id="aName" data-i18n-ph="phAName">
@@ -345,7 +348,7 @@ zh:{
  badUrl:'网址格式不正确，应形如 https://script.google.com/macros/s/…/exec',testing:'测试中…',testOk:'✅ 连接成功：工作表「{0}」，共 {1} 行记录',testFail:'❌ 连接失败：{0}',saved:'已保存，正在同步…',
  cDisc:'断开云端同步？本机已有数据会保留，之后只在本机保存。',discDone:'已断开，恢复仅本地模式',shareCopied:'✅ 分享链接已复制，在其他设备打开即自动连接',shareFail:'无法自动复制，请手动复制：{0}',shareNeed:'请先填写有效的网址',badLink:'分享链接中的同步网址无效，已忽略',
  netErr:'网络错误，无法连接云端',timeoutErr:'请求超时',badResp:'云端返回内容无法识别（请确认已部署为网页应用，访问权限为「任何人」）',
- syncFailT:'⚠️ 同步失败：{0}',submitting:'提交中…',okCloud:'已保存到云端',
+ stSynced:'员工名单已同步到云端',stFail:'⚠️ 员工名单同步失败：{0}（本机修改已保留）',stPending:'名单尚未同步',stSrcLbl:'名单来源: ',stSrcCloud:'云端 Google Sheet',stSrcLocal:'本机',stSyncBtn:'同步名单',stPushBtn:'上传本机名单到云端',stPushConfirm:'用本机名单（{0} 人）覆盖云端整个 Staff 表？',stSyncing:'正在同步名单…',stPulled:'已从云端载入员工名单（{0} 人）',syncFailT:'⚠️ 同步失败：{0}',submitting:'提交中…',okCloud:'已保存到云端',
  subFailT:'❌ 提交到云端失败',subFailB:'{0}。本机数据安全，本批内容仍保留在屏幕上，可直接重新提交（不会重复）。',retFail:'❌ 云端回收失败：{0}。本地状态未改变，请重试。',undoFail:'❌ 云端撤销失败：{0}。本地状态未改变，请重试。',
  retMissing:'⚠ 有 {0} 条在云端表格中找不到（可能已被删除），已重新同步',delHintCloud:'云端模式下请在 Google Sheet 中删除'
 },
@@ -400,7 +403,7 @@ en:{
  badUrl:'Invalid URL — it should look like https://script.google.com/macros/s/…/exec',testing:'Testing…',testOk:'✅ Connected: sheet "{0}", {1} row(s)',testFail:'❌ Connection failed: {0}',saved:'Saved — syncing…',
  cDisc:'Disconnect cloud sync? Data already on this device stays; new records will be saved locally only.',discDone:'Disconnected — local-only mode',shareCopied:'✅ Share link copied — opening it on another device connects automatically',shareFail:'Could not copy automatically. Please copy manually: {0}',shareNeed:'Enter a valid URL first',badLink:'The sync URL in the link is invalid and was ignored',
  netErr:'Network error — cannot reach the cloud',timeoutErr:'Request timed out',badResp:'Unrecognised cloud response (make sure it is deployed as a Web app with access "Anyone")',
- syncFailT:'⚠️ Sync failed: {0}',submitting:'Submitting…',okCloud:'Saved to the cloud',
+ stSynced:'Staff list synced to cloud',stFail:'⚠️ Staff sync failed: {0} (local change kept)',stPending:'Staff not synced yet',stSrcLbl:'Staff source: ',stSrcCloud:'Google Sheet',stSrcLocal:'Local',stSyncBtn:'Sync staff',stPushBtn:'Push staff to cloud',stPushConfirm:'Overwrite the whole cloud Staff tab with the local list ({0} people)?',stSyncing:'Syncing staff…',stPulled:'Staff list loaded from cloud ({0} people)',syncFailT:'⚠️ Sync failed: {0}',submitting:'Submitting…',okCloud:'Saved to the cloud',
  subFailT:'❌ Cloud submit failed',subFailB:'{0}. Your data is safe: the batch is still on screen and can be resubmitted (no duplicates).',retFail:'❌ Cloud return failed: {0}. Local state unchanged — please retry.',undoFail:'❌ Cloud undo failed: {0}. Local state unchanged — please retry.',
  retMissing:'⚠ {0} record(s) not found in the cloud sheet (maybe deleted); re-synced',delHintCloud:'In cloud mode, delete rows in Google Sheets'
 }};
@@ -907,17 +910,21 @@ function applyCloud(list){
  if(curTab==='records')renderRecords();
  refresh();
 }
-function refreshCloud(silent){
+function refreshCloud(silent,noPush){
  if(!syncUrl)return Promise.resolve();
  if(sy.p)return sy.p;
+ if(staffPending&&!noPush&&!staffBusy){ // push unsynced staff first, then pull
+  var pp=pushStaff().then(function(){if(sy.p===pp)sy.p=null;return refreshCloud(silent,true)});
+  sy.p=pp;return pp;
+ }
  var url=syncUrl,v=sy.ver,p;
  sy.loading=true;updateSyncUI();
  p=apiGet(url,'list').then(function(j){
   if(sy.p===p){sy.p=null;sy.loading=false}
   if(url!==syncUrl)return;
   if(sy.writing){updateSyncUI();setTimeout(function(){refreshCloud(true)},1500);return}
-  if(v!==sy.ver){updateSyncUI();return refreshCloud(true)} // a write finished while loading: data may be stale
-  applyCloud(j.records||[]);setSync('ok');
+  if(v!==sy.ver){updateSyncUI();return refreshCloud(true,true)} // a write finished while loading: data may be stale
+  applyCloud(j.records||[]);applyCloudStaff(j.staff);setSync('ok');
  },function(e){
   if(sy.p===p){sy.p=null;sy.loading=false}
   if(url!==syncUrl)return;
@@ -935,6 +942,7 @@ function updateSyncUI(){
  var info=c?[sy.last?t('lastSync',sy.last):'',sy.state==='err'&&sy.err?'⚠️ '+sy.err:''].filter(Boolean).join(' · '):'';
  $$('.syncInfo').forEach(function(e){e.textContent=info});
  $('#delHint').textContent=t(c?'delHintCloud':'delHint');
+ if(typeof updateStaffUI==='function')updateStaffUI();
 }
 $('#syncPill').addEventListener('click',openSync);
 $('#syncRefresh').addEventListener('click',function(){refreshCloud(false)});
@@ -978,13 +986,13 @@ $('#mdSync').addEventListener('click',function(e){
  else if(id==='sySave'){
   var v=syInput();syDraft=v;
   if(!validSyncUrl(v)){setSyMsg('err',function(){return t('badUrl')});return}
-  if(v!==syncUrl){syncUrl=v;lsSet(SYNC_KEY,v);sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false}
+  if(v!==syncUrl){staffSrcCloud=false;setPending(false);syncUrl=v;lsSet(SYNC_KEY,v);sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false}
   closeSync();updateSyncUI();renderRecords();toast(t('saved'));refreshCloud(false);
  }
  else if(id==='syDisc'){
   if(!confirm(t('cDisc')))return;
   try{localStorage.removeItem(SYNC_KEY)}catch(er){}
-  syncUrl='';syDraft='';sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false;
+  syncUrl='';staffSrcCloud=false;setPending(false);syDraft='';sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false;
   closeSync();updateSyncUI();renderRecords();renderReturn();refresh();toast(t('discDone'));
  }
  else if(id==='syShare'){
@@ -999,7 +1007,42 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&syOpen)clos
 
 /* ---------- staff ---------- */
 function saveStaff(){lsSet('pda.staff.v1',staff)}
+function hideSampleBanner(){try{var b=document.querySelector('body > div[style*="#fff7e0"]');if(b)b.style.display='none'}catch(e){}}
+var staffPending=lsGet('pda.staff.pending',false)===true,staffSrcCloud=false,staffBusy=false;
+function cleanStaff(l){return (l||[]).map(function(o){return {name:String(o.name||'').trim(),id:String(o.id||'').trim(),position:String(o.position||'').trim(),agency:String(o.agency||'').trim(),shift:String(o.shift||'').trim()}}).filter(function(o){return o.name})}
+function setPending(v){staffPending=!!v;lsSet('pda.staff.pending',staffPending);updateStaffUI()}
+function updateStaffUI(){
+ var c=!!syncUrl;
+ var src=$('#sSrc');if(!src)return;
+ src.classList.toggle('hide',!c);
+ src.textContent=t('stSrcLbl')+(staffSrcCloud&&!staffPending?t('stSrcCloud'):t('stSrcLocal'));
+ $('#sPendRow').classList.toggle('hide',!(c&&(staffPending||staffBusy)));
+ $('#sPend').textContent=staffBusy?t('stSyncing'):t('stPending');
+ var b=$('#sSyncBtn');b.textContent=t('stSyncBtn');b.disabled=staffBusy;b.classList.toggle('hide',staffBusy);
+ var pb=$('#sPushBtn');pb.textContent=t('stPushBtn');pb.disabled=staffBusy;pb.classList.toggle('hide',!c);
+}
+// push the full local list to the cloud; never triggered by a pull
+function pushStaff(quiet){
+ if(!syncUrl)return Promise.resolve(false);
+ if(staffBusy)return Promise.resolve(false);
+ var url=syncUrl;staffBusy=true;updateStaffUI();
+ return cloudWrite({action:'save_staff',staff:cleanStaff(staff)}).then(function(){
+  staffBusy=false;if(url===syncUrl){staffSrcCloud=true;setPending(false);toast(t('stSynced'))}else updateStaffUI();return true;
+ },function(e){
+  staffBusy=false;setPending(true);toast(t('stFail',errText(e)),5000);return false;
+ });
+}
+function staffChanged(){saveStaff();if(syncUrl){setPending(true);pushStaff()}else updateStaffUI()}
+function applyCloudStaff(list){
+ var l=cleanStaff(list);if(!l.length||staffPending)return;
+ staff=l;saveStaff();staffSrcCloud=true;hideSampleBanner();
+ rows.forEach(function(r){if(r.sid&&!staff.some(function(s){return s.id===r.sid}))r.sid=''});
+ renderStaff();refresh();
+}
+$('#sSyncBtn').onclick=function(){pushStaff()};
+$('#sPushBtn').onclick=function(){if(!confirm(t('stPushConfirm',staff.length)))return;pushStaff()};
 function renderStaff(){
+ updateStaffUI();
  var q=norm($('#sQ').value);
  var l=staff.map(function(s,i){return {s:s,i:i}}).filter(function(x){return !q||norm(x.s.name).indexOf(q)>=0||norm(x.s.id).indexOf(q)>=0||norm(x.s.position).indexOf(q)>=0||norm(x.s.agency).indexOf(q)>=0});
  $('#sCount').textContent=t('totalPeople',staff.length)+(q?t('showing',l.length):'');
@@ -1008,13 +1051,13 @@ function renderStaff(){
   return '<div class="si"><div><b>'+esc(s.name)+'</b> <span class="muted" style="font-size:12px">'+meta+'</span></div><button class="btn del sm" data-si="'+x.i+'">'+esc(t('del'))+'</button></div>'}).join('')||'<div class="muted" style="padding:14px;text-align:center">'+esc(t('noMatchList'))+'</div>';
 }
 $('#sQ').addEventListener('input',renderStaff);
-$('#sList').addEventListener('click',function(e){var b=e.target.closest('[data-si]');if(!b)return;var s=staff[+b.dataset.si];if(!s||!confirm(t('cDelStaff',s.name)))return;staff.splice(+b.dataset.si,1);saveStaff();renderStaff();rows.forEach(function(r){if(s.id&&r.sid===s.id)r.sid=''});refresh()});
-$('#sReset').onclick=function(){if(!confirm(t('cReset',DEFAULT_STAFF.length)))return;staff=DEFAULT_STAFF.slice();saveStaff();renderStaff();refresh();toast(t('resetDone'))};
+$('#sList').addEventListener('click',function(e){var b=e.target.closest('[data-si]');if(!b)return;var s=staff[+b.dataset.si];if(!s||!confirm(t('cDelStaff',s.name)))return;staff.splice(+b.dataset.si,1);staffChanged();renderStaff();rows.forEach(function(r){if(s.id&&r.sid===s.id)r.sid=''});refresh()});
+$('#sReset').onclick=function(){if(!confirm(t('cReset',DEFAULT_STAFF.length)))return;staff=DEFAULT_STAFF.slice();staffChanged();renderStaff();refresh();toast(t('resetDone'))};
 $('#aBtn').onclick=function(){
  var n=$('#aName').value.trim();if(!n){toast(t('needName'));return}
  var id=$('#aId').value.trim();
  if(staff.some(function(s){return norm(s.name)===norm(n)&&(!id||!s.id||s.id===id)||(id&&s.id===id)})){toast(t('exists'));return}
- staff.unshift({name:n,id:id,position:$('#aPos').value.trim(),agency:$('#aAg').value.trim(),shift:$('#aSh').value.trim()});saveStaff();
+ staff.unshift({name:n,id:id,position:$('#aPos').value.trim(),agency:$('#aAg').value.trim(),shift:$('#aSh').value.trim()});staffChanged();
  ['aName','aId','aPos','aAg','aSh'].forEach(function(k){$('#'+k).value=''});renderStaff();toast(t('added',n));
 };
 
@@ -1145,7 +1188,7 @@ function applyImport(){
   });
   msg=t('impDone',nw,up,staff.length);
  }
- saveStaff();closeImport();$('#iText').value='';
+ staffChanged();hideSampleBanner();closeImport();$('#iText').value='';
  rows.forEach(function(r){if(r.sid&&!staff.some(function(s){return s.id===r.sid}))r.sid=''});
  renderStaff();refresh();toast(msg);
 }
