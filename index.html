@@ -74,6 +74,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--pr);box-shadow:0 0 0 
 .seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;border-right:1px solid var(--bd)}
 .seg button:last-child{border:0}.seg button.on{background:var(--prl);color:var(--pr)}
 .tw{overflow-x:auto}
+.tw td.act,.tw th.act{white-space:nowrap}
+@media(max-width:760px){.tw td.act,.tw th.act{position:sticky;right:0;background:#fff;box-shadow:-6px 0 6px -6px rgba(0,0,0,.25)}}
 table{border-collapse:collapse;width:100%;min-width:760px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef0f3;white-space:nowrap}
 th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
@@ -127,8 +129,21 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
 .retbar .btn.pri{padding:11px 22px;font-size:15px;min-height:46px}
 .banner .btn{margin-top:6px}
 #tab-return{padding-bottom:70px}
+.pill{border:1px solid var(--bd);background:#f3f4f6;color:var(--mu);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:30px}
+.pill.ok{background:var(--grl);color:var(--gr);border-color:#9bdab3}
+.pill.err{background:var(--aml);color:var(--am);border-color:var(--amb)}
+.pill.busy{background:var(--prl);color:var(--pr);border-color:#bcd0ff}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spn .7s linear infinite;vertical-align:-2px}
+@keyframes spn{to{transform:rotate(360deg)}}
+.syncInfo{font-size:12px;color:var(--mu)}
+.syhelp{margin:6px 0 10px;padding-left:20px;font-size:12.5px;color:var(--mu)}.syhelp li{margin:3px 0}
+.symsg{min-height:20px;margin:8px 0;font-size:13px;word-break:break-all}
+.symsg.ok{color:var(--gr)}.symsg.err{color:var(--rd)}
+.syacts{display:flex;gap:8px;flex-wrap:wrap}
+.syacts .btn{flex:1 1 auto}
 @media(max-width:760px){
  body{padding-bottom:92px}
+ .tools{gap:6px;flex-wrap:wrap}
  .brand{flex:1}.tools{margin-left:0}nav{order:3;flex-basis:100%}
  .topgrid{grid-template-columns:1fr 1fr}.topgrid .dept{grid-column:1/-1;order:3}
  .rhead{display:none}
@@ -146,8 +161,11 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
  .bigpills button{font-size:17px}
  #tab-return{padding-bottom:150px}
  .brand small{display:none}
+ .pill{padding:4px 9px;font-size:12px}
+ .md{padding:14px}.syacts .btn{flex:1 1 100%}
  .stats{grid-template-columns:repeat(2,1fr)}
 }
+@media(max-width:520px){.tools{flex-basis:100%;justify-content:flex-end}.pill{max-width:46vw;overflow:hidden;text-overflow:ellipsis}}
 </style>
 </head>
 <body><div style="background:#fff7e0;border-bottom:1px solid #f0d58a;color:#7a5b00;font:12px/1.4 system-ui;padding:6px 12px;text-align:center">Pre-loaded with SAMPLE staff data only · 当前预置的是示例人员 — use Upload Staff / 上传名单 to load your own list (stays in your browser)</div>
@@ -161,6 +179,8 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
  </nav>
  <div class="tools">
   <button class="btn sm" id="upShort" data-i18n="upload"></button>
+  <button class="pill local" id="syncPill" type="button"></button>
+  <button class="btn sm hide" id="syncRefresh" type="button"></button>
   <div class="seg lang" id="langSw"><button data-l="zh">中文</button><button data-l="en">EN</button></div>
  </div>
 </div></header>
@@ -185,6 +205,7 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
 <!-- RETURN -->
 <section id="tab-return" class="hide">
  <div id="retBanner"></div>
+ <div class="syncInfo" style="margin:0 2px 8px"></div>
  <div class="bigpills" id="tDept"><button data-d="" class="on" data-i18n="all"></button><button data-d="Pick">Pick</button><button data-d="Pack">Pack</button><button data-d="Ship">Ship</button></div>
  <div class="card"><div class="filters" style="grid-template-columns:auto 1fr">
   <div><span class="lbl" data-i18n="lDate"></span><div class="fg"><input type="date" id="tDate" style="width:160px"><label style="white-space:nowrap"><input type="checkbox" id="tAll"> <span data-i18n="allDates"></span></label></div></div>
@@ -209,8 +230,9 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
   <div class="seg" id="rView"><button data-v="group" class="on" data-i18n="viewGroup"></button><button data-v="list" data-i18n="viewList"></button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="muted" id="rCount" style="align-self:center"></span><button class="btn" id="btnCsv" data-i18n="exportCsv"></button><button class="btn pri" id="btnCopy" data-i18n="copy"></button></div>
  </div>
+ <div class="syncInfo" style="margin:0 2px 8px"></div>
  <div id="rOut"></div>
- <div class="hint" style="margin-top:10px" data-i18n="delHint"></div>
+ <div class="hint" style="margin-top:10px" id="delHint"></div>
 </section>
 <!-- STAFF -->
 <section id="tab-staff" class="hide">
@@ -254,6 +276,7 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
 <div class="dd" id="dd"></div>
 <div class="toast" id="toast"></div>
 <div class="ov hide" id="ov"><div class="md" id="md" role="dialog" aria-modal="true"></div></div>
+<div class="ov hide" id="ovSync"><div class="md" id="mdSync" role="dialog" aria-modal="true"></div></div>
 
 <script>
 /*STAFF_DATA_START*/const DEFAULT_STAFF = [{"name": "Alex Rivera", "id": "SAMPLE01", "position": "Pick", "agency": "Sample", "shift": "Day"}, {"name": "Maria Lopez", "id": "SAMPLE02", "position": "Pack", "agency": "Sample", "shift": "Day"}, {"name": "Jordan Smith", "id": "SAMPLE03", "position": "Ship", "agency": "Sample", "shift": "Day"}, {"name": "Sam Chen", "id": "SAMPLE04", "position": "Pick", "agency": "Sample", "shift": "Day"}, {"name": "Priya Patel", "id": "SAMPLE05", "position": "Pack", "agency": "Sample", "shift": "Day"}, {"name": "Chris Johnson", "id": "SAMPLE06", "position": "Ship", "agency": "Sample", "shift": "Day"}, {"name": "Taylor Brooks", "id": "SAMPLE07", "position": "Pick", "agency": "Sample", "shift": "Day"}, {"name": "Dana Kim", "id": "SAMPLE08", "position": "Pack", "agency": "Sample", "shift": "Day"}, {"name": "Jamie Nguyen", "id": "SAMPLE09", "position": "Pick", "agency": "Sample", "shift": "Day"}, {"name": "Morgan Davis", "id": "SAMPLE10", "position": "Pack", "agency": "Sample", "shift": "Day"}];/*STAFF_DATA_END*/
@@ -267,7 +290,7 @@ function nowStr(){var d=new Date();return today()+' '+String(d.getHours()).padSt
 function lsGet(k,def){try{var v=localStorage.getItem(k);return v==null?def:JSON.parse(v)}catch(e){return def}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast(t('storeFail'))}}
 var norm=function(s){return String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' ')};
-function toast(m){var el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on')},2600)}
+function toast(m,ms){var el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on')},ms||2600)}
 
 /* ---------- i18n ---------- */
 var I={
@@ -278,7 +301,7 @@ zh:{
  sumIssued:'总借出',sumRet:'已回收',sumOut:'待回收',selAll:'全选',selN:'已选 {0} 条',showRet:'显示已回收',
  phRetLead:'回收人（必填）',phNote:'备注（选填）',submitRet:'确认回收提交',undo:'撤销',undoRet:'撤销回收',
  retDone:'✅ 已回收 {0} 条',retSub:'回收人 {0} · {1}',retNote:'备注：{0}',retAtBy:'{0} 回收 · {1}',
- emptyAll:'✅ 全部已回收',needSel:'请至少勾选 1 条记录',needRetLead:'请填写回收人',cUndoRow:'确认撤销这条回收？该记录将回到待回收。',undone:'已撤销 {0} 条回收',
+ emptyAll:'✅ 全部已回收',needSel:'请至少勾选 1 条记录',needRetLead:'请填写回收人',cUndoRow:'确认撤销这条回收？该记录将回到待回收。',undone:'已撤销 {0} 条回收',revOut:'撤回未还',cRevOut:'确定将这条记录撤回为“未还”吗？它会重新进入待回收列表。',revDone:'已撤回，重新进入待回收',
  upload:'上传名单',uploadFull:'上传名单 (Excel / CSV)',
  lDate:'日期',lDept:'部门',lLead:'发放人',lBorrower:'领取人',lPda:'PDA #',lKey:'key # (选填)',once:'一次选择',
  phLead:'你的名字',phName:'输入姓名或工号搜索…',phKey:'选填',clearRow:'清空此行',
@@ -314,7 +337,17 @@ zh:{
  credIgn:'🔒 已忽略 {0} 个密码 / 账号列（未读取、未保存）。',noHdr:'未识别到表头：按「第 1 列 = 姓名，第 2 列 = 工号」处理。',
  sample:'前 {0} 行示例',thName:'姓名',thId:'工号',thPos:'岗位',thAg:'劳务',thSh:'班次',
  mMerge:'合并新增',mMergeD:'保留现有名单，新增人员，按工号（否则姓名）匹配的更新资料',mRep:'覆盖当前名单',mRepD:'用文件中的 {0} 人替换现有 {1} 人名单',
- confirm:'确认导入',cancel:'取消',impDone:'导入完成：新增 {0}，更新 {1}，共 {2} 人',impDoneRep:'已覆盖名单，共 {0} 人',noValid:'没有可导入的有效人员'
+ confirm:'确认导入',cancel:'取消',impDone:'导入完成：新增 {0}，更新 {1}，共 {2} 人',impDoneRep:'已覆盖名单，共 {0} 人',noValid:'没有可导入的有效人员',
+ pillLocal:'💾 仅本地',pillOk:'☁️ 云端已同步',pillErr:'⚠️ 同步失败',pillConn:'☁️ 连接中…',pillTip:'点击设置云端同步',refresh:'刷新',lastSync:'上次同步 {0}',
+ syncTitle:'云端同步设置',syncIntro:'把记录同步到你自己的 Google Sheet，多台设备共用同一份数据。设置共 3 步：',
+ syncS1:'新建一个 Google Sheet。',syncS2:'在 Sheet 中打开「扩展程序 → Apps Script」，粘贴 google-apps-script.gs 的全部代码并保存。',syncS3:'点「部署 → 新建部署 → 网页应用」：执行身份选「我」，访问权限选「任何人」，复制以 /exec 结尾的网址，粘贴到下方。',
+ syncUrlLbl:'Google Apps Script 网页应用网址',syncPh:'https://script.google.com/macros/s/…/exec',btnTest:'测试连接',btnSave:'保存',btnDisc:'断开',btnShare:'复制带同步配置的分享链接',close:'关闭',
+ badUrl:'网址格式不正确，应形如 https://script.google.com/macros/s/…/exec',testing:'测试中…',testOk:'✅ 连接成功：工作表「{0}」，共 {1} 行记录',testFail:'❌ 连接失败：{0}',saved:'已保存，正在同步…',
+ cDisc:'断开云端同步？本机已有数据会保留，之后只在本机保存。',discDone:'已断开，恢复仅本地模式',shareCopied:'✅ 分享链接已复制，在其他设备打开即自动连接',shareFail:'无法自动复制，请手动复制：{0}',shareNeed:'请先填写有效的网址',badLink:'分享链接中的同步网址无效，已忽略',
+ netErr:'网络错误，无法连接云端',timeoutErr:'请求超时',badResp:'云端返回内容无法识别（请确认已部署为网页应用，访问权限为「任何人」）',
+ syncFailT:'⚠️ 同步失败：{0}',submitting:'提交中…',okCloud:'已保存到云端',
+ subFailT:'❌ 提交到云端失败',subFailB:'{0}。本机数据安全，本批内容仍保留在屏幕上，可直接重新提交（不会重复）。',retFail:'❌ 云端回收失败：{0}。本地状态未改变，请重试。',undoFail:'❌ 云端撤销失败：{0}。本地状态未改变，请重试。',
+ retMissing:'⚠ 有 {0} 条在云端表格中找不到（可能已被删除），已重新同步',delHintCloud:'云端模式下请在 Google Sheet 中删除'
 },
 en:{
  title:'PDA Checkout & Return',brand:'PDA Checkout & Return',brandSub:'Data stays in this browser only',
@@ -323,7 +356,7 @@ en:{
  sumIssued:'Issued',sumRet:'Returned',sumOut:'Unreturned',selAll:'Select All',selN:'{0} selected',showRet:'Show returned',
  phRetLead:'Return Lead (required)',phNote:'Note (optional)',submitRet:'Submit Return',undo:'Undo',undoRet:'Undo return',
  retDone:'✅ Returned {0} record(s)',retSub:'Return Lead {0} · {1}',retNote:'Note: {0}',retAtBy:'Returned {0} · by {1}',
- emptyAll:'✅ All returned',needSel:'Select at least 1 record',needRetLead:'Please enter the Return Lead',cUndoRow:'Undo this return? The record goes back to Out.',undone:'Undid {0} return(s)',
+ emptyAll:'✅ All returned',needSel:'Select at least 1 record',needRetLead:'Please enter the Return Lead',cUndoRow:'Undo this return? The record goes back to Out.',undone:'Undid {0} return(s)',revOut:'Revert to Out',cRevOut:'Revert this record to Out? It will go back to the Return list.',revDone:'Reverted — back in the Return list',
  upload:'Upload Staff',uploadFull:'Upload Staff (Excel / CSV)',
  lDate:'Date',lDept:'Department',lLead:'Lead',lBorrower:'Borrower',lPda:'PDA #',lKey:'key # (Optional)',once:'set once',
  phLead:'Your name',phName:'Type name or ID to search…',phKey:'Optional',clearRow:'Clear this row',
@@ -359,7 +392,17 @@ en:{
  credIgn:'🔒 Ignored {0} password / account column(s) (not read, not stored).',noHdr:'No header recognised: using column 1 = name, column 2 = ID.',
  sample:'First {0} rows',thName:'Name',thId:'ID',thPos:'Position',thAg:'Agency',thSh:'Shift',
  mMerge:'Merge / Add new',mMergeD:'Keep the current list, add new people, update matches (by ID, else by name)',mRep:'Replace all',mRepD:'Replace the current {1} people with the {0} from the file',
- confirm:'Confirm',cancel:'Cancel',impDone:'Imported: {0} new, {1} updated, {2} total',impDoneRep:'List replaced — {0} people',noValid:'No valid people to import'
+ confirm:'Confirm',cancel:'Cancel',impDone:'Imported: {0} new, {1} updated, {2} total',impDoneRep:'List replaced — {0} people',noValid:'No valid people to import',
+ pillLocal:'💾 Local Only',pillOk:'☁️ Cloud Synced',pillErr:'⚠️ Sync failed',pillConn:'☁️ Connecting…',pillTip:'Click to set up cloud sync',refresh:'Refresh',lastSync:'Last sync {0}',
+ syncTitle:'Cloud Sync Settings',syncIntro:'Sync records to your own Google Sheet so every device shares the same data. 3 setup steps:',
+ syncS1:'Create a new Google Sheet.',syncS2:'In the Sheet open "Extensions → Apps Script", paste all of google-apps-script.gs and save.',syncS3:'Click "Deploy → New deployment → Web app": Execute as "Me", Who has access "Anyone". Copy the URL ending in /exec and paste it below.',
+ syncUrlLbl:'Google Apps Script Web App URL',syncPh:'https://script.google.com/macros/s/…/exec',btnTest:'Test Connection',btnSave:'Save',btnDisc:'Disconnect',btnShare:'Copy Share Link',close:'Close',
+ badUrl:'Invalid URL — it should look like https://script.google.com/macros/s/…/exec',testing:'Testing…',testOk:'✅ Connected: sheet "{0}", {1} row(s)',testFail:'❌ Connection failed: {0}',saved:'Saved — syncing…',
+ cDisc:'Disconnect cloud sync? Data already on this device stays; new records will be saved locally only.',discDone:'Disconnected — local-only mode',shareCopied:'✅ Share link copied — opening it on another device connects automatically',shareFail:'Could not copy automatically. Please copy manually: {0}',shareNeed:'Enter a valid URL first',badLink:'The sync URL in the link is invalid and was ignored',
+ netErr:'Network error — cannot reach the cloud',timeoutErr:'Request timed out',badResp:'Unrecognised cloud response (make sure it is deployed as a Web app with access "Anyone")',
+ syncFailT:'⚠️ Sync failed: {0}',submitting:'Submitting…',okCloud:'Saved to the cloud',
+ subFailT:'❌ Cloud submit failed',subFailB:'{0}. Your data is safe: the batch is still on screen and can be resubmitted (no duplicates).',retFail:'❌ Cloud return failed: {0}. Local state unchanged — please retry.',undoFail:'❌ Cloud undo failed: {0}. Local state unchanged — please retry.',
+ retMissing:'⚠ {0} record(s) not found in the cloud sheet (maybe deleted); re-synced',delHintCloud:'In cloud mode, delete rows in Google Sheets'
 }};
 var lang=lsGet('pda.lang','zh');if(lang!=='zh'&&lang!=='en')lang='zh';
 function t(k){var s=(I[lang]||{})[k];if(s==null)s=I.zh[k];if(s==null)return k;if(typeof s!=='string')return s;
@@ -401,6 +444,8 @@ function showTab(tb){
  closeDD();
  if(tb==='records')renderRecords();
  if(tb==='staff')renderStaff();
+ if(syncUrl&&(tb==='return'||tb==='records'))refreshCloud(false);
+ else if(syncUrl&&tb==='issue'&&Date.now()-sy.lastMs>60000)refreshCloud(true);
  window.scrollTo(0,0);
 }
 $('#nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)showTab(b.dataset.tab)});
@@ -419,7 +464,7 @@ $('#deptPills').addEventListener('click',function(e){var b=e.target.closest('but
 $('#langSw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setLang(b.dataset.l)});
 function setLang(l){
  if(l===lang)return;lang=l;lsSet('pda.lang',l);closeDD();
- applyStatic();renderRows();drawBanner();renderReturn();
+ applyStatic();renderRows();drawBanner();renderReturn();updateSyncUI();if(syOpen)renderSyncModal();if(sy.submitting)setSubmitting(true);if(sy.retBusy)setRet(true);
  if(curTab==='records')renderRecords();
  if(curTab==='staff')renderStaff();
  if(imp)renderImport();
@@ -458,7 +503,7 @@ function filled(r){return r.name.trim()&&String(r.pda).trim()}
 function touched(r){return r.name.trim()||String(r.pda).trim()||(dept==='Pick'&&r.key.trim())}
 
 rowsEl.addEventListener('input',function(e){
- var tg=e.target,d=tg.closest('.row');if(!d)return;var i=+d.dataset.i,r=rows[i];
+ var tg=e.target,d=tg.closest('.row');if(!d)return;var i=+d.dataset.i,r=rows[i];r.rid='';
  if(tg.classList.contains('in-name')){r.name=tg.value;r.sid='';openDD(tg,i)}
  else if(tg.classList.contains('in-pda')){var v=tg.value.replace(/\D+/g,'');if(v!==tg.value)tg.value=v;r.pda=v}
  else if(tg.classList.contains('in-key')){r.key=tg.value}
@@ -612,16 +657,26 @@ $('#submit').addEventListener('click',function(){
   var lines=dupRows.slice(0,8).map(function(i){var o=a[i];return t('rowN',i+1)+' '+rows[i].name+' / PDA '+rows[i].pda+'：'+[o.pda&&o.pda.t,o.name&&o.name.t].filter(Boolean).join('; ')}).join('\n');
   if(!confirm(t('cDup',dupRows.length,lines+(dupRows.length>8?'\n…':''))))return;
  }
- var ts=nowStr(),stamp=Date.now(),pick=dept==='Pick';
- ok.forEach(function(i,j){var r=rows[i];
-  records.push({id:stamp+'-'+j+'-'+Math.random().toString(36).slice(2,6),pda:String(r.pda).trim(),name:r.name.trim(),staffId:r.sid||'',key:pick?r.key.trim():'',date:date,dept:dept,lead:lead,ts:ts,status:'out',returnedAt:null,returnedAtISO:null,returnedBy:'',returnNote:''})});
- saveRecords();
- var keys=pick?ok.filter(function(i){return rows[i].key.trim()}).length:0,nOk=ok.length,nDup=dupRows.length,dp=dept;
- banner('ok',function(){
-  var parts=[t('okDate',date),t('okDept',dp),t('okLead',lead),ts];
-  if(pick)parts.push(t('okKeys',keys));if(nDup)parts.push(t('okDup',nDup));
-  return [t('okT',nOk),parts.join(' · ')+(lang==='zh'?'。':'. ')+t('okEnd')]});
- rows=[];ensureRows(10);renderRows();window.scrollTo(0,0);
+ if(sy.submitting)return;
+ var ts=nowStr(),pick=dept==='Pick',dp=dept;
+ var recs=ok.map(function(i){var r=rows[i];if(!r.rid)r.rid=genId();
+  return {id:r.rid,pda:String(r.pda).trim(),name:r.name.trim(),staffId:r.sid||'',key:pick?r.key.trim():'',date:date,dept:dp,lead:lead,ts:ts,status:'out',returnedAt:null,returnedAtISO:null,returnedBy:'',returnNote:''}});
+ var keys=pick?ok.filter(function(i){return rows[i].key.trim()}).length:0,nOk=ok.length,nDup=dupRows.length;
+ function done(cloud){
+  recs.forEach(function(x){records.push(x)});saveRecords();
+  banner('ok',function(){
+   var parts=[t('okDate',date),t('okDept',dp),t('okLead',lead),ts];
+   if(pick)parts.push(t('okKeys',keys));if(nDup)parts.push(t('okDup',nDup));if(cloud)parts.push(t('okCloud'));
+   return [t('okT',nOk),parts.join(' · ')+(lang==='zh'?'。':'. ')+t('okEnd')]});
+  rows=[];ensureRows(10);renderRows();window.scrollTo(0,0);
+ }
+ if(!syncUrl){done(false);return}
+ setSubmitting(true);
+ cloudWrite({action:'issue',records:recs.map(toRow)}).then(function(){setSubmitting(false);done(true)},function(e){
+  setSubmitting(false);var m=errText(e);
+  banner('err',function(){return [t('subFailT'),t('subFailB',m)]});
+  toast(t('subFailT')+' — '+t('subFailB',m),8000);window.scrollTo(0,0);
+ });
 });
 $('#add1').onclick=function(){rows.push(newRow());appendRow(rows.length-1);refresh();focusField(rows.length-1,'.in-name')};
 $('#add10').onclick=function(){for(var k=0;k<10;k++){rows.push(newRow());appendRow(rows.length-1)}refresh();focusField(rows.length-10,'.in-name')};
@@ -641,8 +696,8 @@ function stLabel(r){return t(r.status==='returned'?'stRet':'stOut')}
 function stChip(r){return '<span class="chip" style="'+(r.status==='returned'?'background:var(--grl);color:var(--gr)':'background:var(--aml);color:var(--am)')+'">'+esc(stLabel(r))+'</span>'}
 function tbl(list){
  var H=t('csvHead').slice(0,10);
- return '<div class="tw"><table><thead><tr>'+H.map(function(h){return '<th>'+esc(h)+'</th>'}).join('')+'<th></th></tr></thead><tbody>'+
- list.map(function(r){return '<tr><td><b>'+esc(r.pda)+'</b></td><td>'+esc(r.name)+(r.staffId?' <span class="muted" style="font-size:11px">'+esc(r.staffId)+'</span>':'')+'</td><td>'+(r.key?esc(r.key):'-')+'</td><td>'+esc(r.date)+'</td><td><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span></td><td>'+esc(r.lead)+'</td><td>'+esc(r.ts)+'</td><td>'+stChip(r)+'</td><td>'+esc(r.returnedAt||'-')+'</td><td>'+esc(r.returnedBy||'-')+(r.returnNote?' <span class="muted" style="font-size:11px">'+esc(r.returnNote)+'</span>':'')+'</td><td><button class="btn del sm" data-del="'+esc(r.id)+'">'+esc(t('del'))+'</button></td></tr>'}).join('')+'</tbody></table></div>';
+ return '<div class="tw"><table><thead><tr>'+H.map(function(h){return '<th>'+esc(h)+'</th>'}).join('')+'<th class="act"></th></tr></thead><tbody>'+
+ list.map(function(r){return '<tr><td><b>'+esc(r.pda)+'</b></td><td>'+esc(r.name)+(r.staffId?' <span class="muted" style="font-size:11px">'+esc(r.staffId)+'</span>':'')+'</td><td>'+(r.key?esc(r.key):'-')+'</td><td>'+esc(r.date)+'</td><td><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span></td><td>'+esc(r.lead)+'</td><td>'+esc(r.ts)+'</td><td>'+stChip(r)+'</td><td>'+esc(r.returnedAt||'-')+'</td><td>'+esc(r.returnedBy||'-')+(r.returnNote?' <span class="muted" style="font-size:11px">'+esc(r.returnNote)+'</span>':'')+'</td><td class="act">'+(r.status==='returned'?'<button class="btn sm" data-revert="'+esc(r.id)+'"'+(sy.revBusy?' disabled':'')+'>'+esc(t('revOut'))+'</button> ':'')+(syncUrl?'<button class="btn del sm" disabled title="'+esc(t('delHintCloud'))+'" aria-label="'+esc(t('delHintCloud'))+'">'+esc(t('del'))+'</button>':'<button class="btn del sm" data-del="'+esc(r.id)+'">'+esc(t('del'))+'</button>')+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
 function renderRecords(){
  var l=filteredRecs();$('#rCount').textContent=t('nRecords',l.length);
@@ -659,7 +714,18 @@ $('#rDept').addEventListener('click',function(e){var b=e.target.closest('button'
 $('#rStatus').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;rState.status=b.dataset.s;$$('#rStatus button').forEach(function(x){x.classList.toggle('on',x===b)});renderRecords()});
 $('#rView').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;rState.view=b.dataset.v;$$('#rView button').forEach(function(x){x.classList.toggle('on',x===b)});renderRecords()});
 $('#rOut').addEventListener('click',function(e){
- var b=e.target.closest('[data-del]');if(!b)return;
+ var rb=e.target.closest('[data-revert]');
+ if(rb){
+  if(sy.revBusy||rb.disabled)return;
+  if(!confirm(t('cRevOut')))return;
+  var rid=rb.dataset.revert;
+  var done=function(){var r=records.filter(function(x){return x.id===rid})[0];if(r&&r.status==='returned')revertRec(r);saveRecords();renderRecords();toast(t('revDone'))};
+  if(!syncUrl){done();return}
+  sy.revBusy=true;rb.disabled=true;rb.innerHTML='<span class="spin"></span> '+esc(t('revOut'));
+  cloudWrite({action:'undo_return',ids:[rid]}).then(function(j){sy.revBusy=false;done();if(j&&j.missing){toast(t('retMissing',j.missing),5000);refreshCloud(true)}},function(er){sy.revBusy=false;renderRecords();toast(t('undoFail',errText(er)),7000)});
+  return;
+ }
+ var b=e.target.closest('[data-del]');if(!b||syncUrl)return;
  if(!confirm(t('cDelRec')))return;
  var id=b.dataset.del;records=records.filter(function(r){return r.id!==id});saveRecords();renderRecords();refresh();toast(t('deleted'));
 });
@@ -739,31 +805,197 @@ $('#tList').addEventListener('change',function(e){
  c.closest('.rrow').classList.toggle('sel',c.checked);updateRetBar();
 });
 $('#tList').addEventListener('click',function(e){
- var b=e.target.closest('[data-undo]');if(!b)return;
+ var b=e.target.closest('[data-undo]');if(!b||sy.retBusy)return;
  if(!confirm(t('cUndoRow')))return;
- var id=b.dataset.undo;records.forEach(function(r){if(r.id===id)revertRec(r)});
- saveRecords();toast(t('undone',1));
+ doUndo([b.dataset.undo],function(){saveRecords();toast(t('undone',1))});
 });
+function doUndo(ids,after){
+ function go(){var set={},n=0;ids.forEach(function(i){set[i]=1});records.forEach(function(r){if(set[r.id]&&r.status==='returned'){revertRec(r);n++}});after(n)}
+ if(!syncUrl||!ids.length){go();return}
+ setRet(true);
+ cloudWrite({action:'undo_return',ids:ids}).then(function(j){setRet(false);go();if(j.missing){toast(t('retMissing',j.missing),5000);refreshCloud(true)}},function(e){setRet(false);toast(t('undoFail',errText(e)),7000)});
+}
 $('#tSelAll').addEventListener('change',function(){
  rt.sel={};if(this.checked)rt.vis.forEach(function(id){rt.sel[id]=1});renderReturn();
 });
 $('#retBanner').addEventListener('click',function(e){
- if(e.target.id!=='tUndo'||!rt.last)return;
- var ids={},n=0;rt.last.ids.forEach(function(i){ids[i]=1});
- records.forEach(function(r){if(ids[r.id]&&r.status==='returned'){revertRec(r);n++}});
- rt.last=null;saveRecords();toast(t('undone',n));
+ if(e.target.id!=='tUndo'||!rt.last||sy.retBusy)return;
+ var ids=rt.last.ids.filter(function(id){return records.some(function(r){return r.id===id&&r.status==='returned'})});
+ doUndo(ids,function(n){rt.last=null;saveRecords();toast(t('undone',n))});
 });
 $('#tSubmit').addEventListener('click',function(){
+ if(sy.retBusy)return;
  var ids=Object.keys(rt.sel);
  if(!ids.length){toast(t('needSel'));return}
  var lead=$('#tLead').value.trim();
  if(!lead){toast(t('needRetLead'));$('#tLead').focus();return}
- var note=$('#tNote').value.trim(),ts=nowStr(),iso=new Date().toISOString(),done=[];
- records.forEach(function(r){if(rt.sel[r.id]&&r.status==='out'){r.status='returned';r.returnedAt=ts;r.returnedAtISO=iso;r.returnedBy=lead;r.returnNote=note;done.push(r.id)}});
- rt.sel={};rt.last={ids:done,lead:lead,ts:ts,note:note};$('#tNote').value='';
- lsSet('pda.retLead',lead);rt.leadTouched=true;
- saveRecords();toast(t('retDone',done.length));
+ var note=$('#tNote').value.trim(),ts=nowStr(),iso=new Date().toISOString(),tset={};
+ records.forEach(function(r){if(rt.sel[r.id]&&r.status==='out')tset[r.id]=1});
+ var target=Object.keys(tset);
+ function apply(){
+  var done=[];
+  records.forEach(function(r){if(tset[r.id]&&r.status==='out'){r.status='returned';r.returnedAt=ts;r.returnedAtISO=iso;r.returnedBy=lead;r.returnNote=note;done.push(r.id)}});
+  rt.sel={};rt.last={ids:done,lead:lead,ts:ts,note:note};$('#tNote').value='';
+  lsSet('pda.retLead',lead);rt.leadTouched=true;
+  saveRecords();return done.length;
+ }
+ if(!syncUrl||!target.length){toast(t('retDone',apply()));return}
+ setRet(true);
+ cloudWrite({action:'return',ids:target,returned_at:ts,returned_by:lead}).then(function(j){
+  setRet(false);var n=apply();
+  if(j.missing){toast(t('retMissing',j.missing),5000);refreshCloud(true)}else toast(t('retDone',n));
+ },function(e){setRet(false);toast(t('retFail',errText(e)),7000)});
 });
+function setRet(on){sy.retBusy=on;var b=$('#tSubmit');b.disabled=on;b.innerHTML=on?'<span class="spin"></span> '+esc(t('submitting')):esc(t('submitRet'));var u=$('#tUndo');if(u)u.disabled=on}
+function setSubmitting(on){sy.submitting=on;var b=$('#submit');b.disabled=on;b.innerHTML=on?'<span class="spin"></span> '+esc(t('submitting')):esc(t('submitAll'))}
+
+/* ---------- cloud sync (Google Sheets via Apps Script) ---------- */
+var SYNC_KEY='pda.sync.url';
+var URL_RE=/^https:\/\/script\.google\.com\/(?:macros\/s\/[\w-]+|a\/macros\/[^\/\s]+\/s\/[\w-]+)\/exec$/;
+function validSyncUrl(u){return URL_RE.test(String(u||'').trim())}
+var syncUrl=lsGet(SYNC_KEY,'');if(typeof syncUrl!=='string'||!validSyncUrl(syncUrl))syncUrl='';
+var sy={state:'',loading:false,last:'',lastMs:0,err:'',p:null,ver:0,writing:0,submitting:false,retBusy:false,revBusy:false,badLink:false};
+var syOpen=false,syDraft='',syMsg=null;
+// auto-connect via ?sync=<url>
+(function(){
+ try{
+  var sp=new URLSearchParams(location.search);if(!sp.has('sync'))return;
+  var u=(sp.get('sync')||'').trim();
+  if(validSyncUrl(u)){syncUrl=u;lsSet(SYNC_KEY,u)}else sy.badLink=true;
+  sp.delete('sync');var qs=sp.toString();
+  try{history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)}catch(e){}
+ }catch(e){}
+})();
+function genId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+// app record <-> sheet row
+function toRow(r){return {record_id:r.id,date:r.date,department:r.dept,staff_name:r.name,staff_id:r.staffId||'',pda_number:String(r.pda),key_number:r.key||'',issued_by:r.lead,issued_at:r.ts,status:r.status==='returned'?'returned':'out',returned_at:r.status==='returned'?(r.returnedAt||''):'',returned_by:r.status==='returned'?(r.returnedBy||''):''}}
+function fromRow(o){
+ if(!o||!o.record_id)return null;var ret=o.status==='returned',d=String(o.date||'');
+ if(/^\d{4}-\d{2}-\d{2}./.test(d))d=d.slice(0,10);
+ return {id:String(o.record_id),pda:String(o.pda_number||''),name:String(o.staff_name||''),staffId:String(o.staff_id||''),key:String(o.key_number||''),date:d,dept:String(o.department||''),lead:String(o.issued_by||''),ts:String(o.issued_at||''),status:ret?'returned':'out',returnedAt:ret?String(o.returned_at||''):null,returnedAtISO:null,returnedBy:ret?String(o.returned_by||''):'',returnNote:''};
+}
+function cloudErr(m){var e=new Error(m);e.cloud=true;return e}
+function errText(e){if(e&&e.cloud)return e.message;if(e&&e.name==='AbortError')return t('timeoutErr');return t('netErr')}
+function apiFetch(url,init){
+ var ctl=typeof AbortController==='function'?new AbortController():null,tm=null;
+ if(ctl){init.signal=ctl.signal;tm=setTimeout(function(){ctl.abort()},45000)}
+ init.redirect='follow';
+ return fetch(url,init).then(function(r){
+  clearTimeout(tm);if(!r.ok)throw cloudErr('HTTP '+r.status);
+  return r.json().catch(function(){throw cloudErr(t('badResp'))});
+ },function(e){clearTimeout(tm);throw e}).then(function(j){
+  if(!j||j.ok!==true)throw cloudErr((j&&j.error)||t('badResp'));return j});
+}
+function apiGet(url,action){return apiFetch(url+(url.indexOf('?')<0?'?':'&')+'action='+action,{method:'GET',cache:'no-store'})}
+function apiPost(url,body){return apiFetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}
+function setSync(state,e){
+ sy.state=state;sy.err=e?errText(e):'';
+ if(state==='ok'){sy.last=nowStr().slice(11);sy.lastMs=Date.now()}
+ updateSyncUI();
+}
+function cloudWrite(body){
+ sy.writing++;
+ return apiPost(syncUrl,body).then(function(j){sy.writing--;sy.ver++;setSync('ok');return j},function(e){sy.writing--;setSync('err',e);throw e});
+}
+function applyCloud(list){
+ var old={},cloud=[],ids={};records.forEach(function(r){old[r.id]=r});
+ list.forEach(function(o){var r=fromRow(o);if(!r)return;ids[r.id]=1;
+  var p=old[r.id];if(p&&p.returnNote&&r.status==='returned')r.returnNote=p.returnNote;cloud.push(r)});
+ // one-time safety copy of records that only existed locally before the cache was replaced
+ if(records.some(function(r){return !ids[r.id]})&&lsGet('pda.records.prelink',null)===null)lsSet('pda.records.prelink',records);
+ records=cloud;saveRecords();
+ if(curTab==='records')renderRecords();
+ refresh();
+}
+function refreshCloud(silent){
+ if(!syncUrl)return Promise.resolve();
+ if(sy.p)return sy.p;
+ var url=syncUrl,v=sy.ver,p;
+ sy.loading=true;updateSyncUI();
+ p=apiGet(url,'list').then(function(j){
+  if(sy.p===p){sy.p=null;sy.loading=false}
+  if(url!==syncUrl)return;
+  if(sy.writing){updateSyncUI();setTimeout(function(){refreshCloud(true)},1500);return}
+  if(v!==sy.ver){updateSyncUI();return refreshCloud(true)} // a write finished while loading: data may be stale
+  applyCloud(j.records||[]);setSync('ok');
+ },function(e){
+  if(sy.p===p){sy.p=null;sy.loading=false}
+  if(url!==syncUrl)return;
+  setSync('err',e);if(!silent)toast(t('syncFailT',errText(e)),5000);
+ });
+ sy.p=p;return p;
+}
+function updateSyncUI(){
+ var c=!!syncUrl,st=!c?'local':sy.state==='err'?'err':sy.state==='ok'?'ok':'busy';
+ var pill=$('#syncPill');pill.className='pill '+st;
+ pill.textContent=t({local:'pillLocal',err:'pillErr',ok:'pillOk',busy:'pillConn'}[st]);
+ pill.title=st==='err'&&sy.err?sy.err:t('pillTip');
+ var rb=$('#syncRefresh');rb.classList.toggle('hide',!c);rb.disabled=sy.loading;
+ rb.innerHTML=(sy.loading?'<span class="spin"></span> ':'🔄 ')+esc(t('refresh'));
+ var info=c?[sy.last?t('lastSync',sy.last):'',sy.state==='err'&&sy.err?'⚠️ '+sy.err:''].filter(Boolean).join(' · '):'';
+ $$('.syncInfo').forEach(function(e){e.textContent=info});
+ $('#delHint').textContent=t(c?'delHintCloud':'delHint');
+}
+$('#syncPill').addEventListener('click',openSync);
+$('#syncRefresh').addEventListener('click',function(){refreshCloud(false)});
+setInterval(function(){if(syncUrl&&curTab==='return'&&!document.hidden)refreshCloud(true)},60000);
+
+/* sync settings modal */
+function openSync(){syDraft=syncUrl;syMsg=null;syOpen=true;renderSyncModal();$('#ovSync').classList.remove('hide')}
+function closeSync(){syOpen=false;$('#ovSync').classList.add('hide');$('#mdSync').innerHTML=''}
+function renderSyncModal(){
+ var h='<h3>'+esc(t('syncTitle'))+'</h3><div class="note">'+esc(t('syncIntro'))+'</div>'+
+  '<ol class="syhelp"><li>'+esc(t('syncS1'))+'</li><li>'+esc(t('syncS2'))+'</li><li>'+esc(t('syncS3'))+'</li></ol>'+
+  '<label class="lbl" for="syUrl">'+esc(t('syncUrlLbl'))+'</label>'+
+  '<input type="text" id="syUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(t('syncPh'))+'">'+
+  '<div class="symsg" id="syMsg" role="status"></div>'+
+  '<div class="syacts"><button class="btn" id="syTest">'+esc(t('btnTest'))+'</button><button class="btn pri" id="sySave">'+esc(t('btnSave'))+'</button>'+
+  (syncUrl?'<button class="btn" id="syDisc">'+esc(t('btnDisc'))+'</button>':'')+'</div>'+
+  '<div class="syacts" style="margin-top:8px"><button class="btn" id="syShare">'+esc(t('btnShare'))+'</button></div>'+
+  '<div class="acts"><button class="btn" id="syClose">'+esc(t('close'))+'</button></div>';
+ $('#mdSync').innerHTML=h;$('#syUrl').value=syDraft;showSyMsg();
+}
+function showSyMsg(){var el=$('#syMsg');if(!el)return;el.className='symsg'+(syMsg?' '+syMsg.kind:'');el.textContent=syMsg?syMsg.fn():''}
+function setSyMsg(kind,fn){syMsg={kind:kind,fn:fn};showSyMsg()}
+function syInput(){return ($('#syUrl').value||'').trim()}
+function copyText(txt){
+ return new Promise(function(res){
+  function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();res(ok)}
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(function(){res(true)},fb);else fb();
+ });
+}
+$('#mdSync').addEventListener('input',function(e){if(e.target.id==='syUrl')syDraft=e.target.value});
+$('#mdSync').addEventListener('click',function(e){
+ var id=e.target.id;
+ if(id==='syClose')closeSync();
+ else if(id==='syTest'){
+  var u=syInput();syDraft=u;
+  if(!validSyncUrl(u)){setSyMsg('err',function(){return t('badUrl')});return}
+  var btn=e.target;btn.disabled=true;setSyMsg('',function(){return t('testing')});
+  apiGet(u,'ping').then(function(j){btn.disabled=false;setSyMsg('ok',function(){return t('testOk',j.sheetName||'',j.count==null?'?':j.count)})},
+   function(er){btn.disabled=false;var m=errText(er);setSyMsg('err',function(){return t('testFail',m)})});
+ }
+ else if(id==='sySave'){
+  var v=syInput();syDraft=v;
+  if(!validSyncUrl(v)){setSyMsg('err',function(){return t('badUrl')});return}
+  if(v!==syncUrl){syncUrl=v;lsSet(SYNC_KEY,v);sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false}
+  closeSync();updateSyncUI();renderRecords();toast(t('saved'));refreshCloud(false);
+ }
+ else if(id==='syDisc'){
+  if(!confirm(t('cDisc')))return;
+  try{localStorage.removeItem(SYNC_KEY)}catch(er){}
+  syncUrl='';syDraft='';sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false;
+  closeSync();updateSyncUI();renderRecords();renderReturn();refresh();toast(t('discDone'));
+ }
+ else if(id==='syShare'){
+  var w=syInput();if(!validSyncUrl(w))w=syncUrl;
+  if(!validSyncUrl(w)){setSyMsg('err',function(){return t('shareNeed')});return}
+  var link=location.origin+location.pathname+'?sync='+encodeURIComponent(w);
+  copyText(link).then(function(ok){setSyMsg(ok?'ok':'err',function(){return ok?t('shareCopied'):t('shareFail',link)})});
+ }
+});
+$('#ovSync').addEventListener('mousedown',function(e){if(e.target===this)closeSync()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&syOpen)closeSync()});
 
 /* ---------- staff ---------- */
 function saveStaff(){lsSet('pda.staff.v1',staff)}
@@ -966,6 +1198,9 @@ $$('#deptPills button').forEach(function(b){b.classList.toggle('on',b.dataset.d=
 applyStatic();
 updateBadge();
 renderRows();
+updateSyncUI();
+if(sy.badLink)toast(t('badLink'),4000);
+if(syncUrl)refreshCloud(false);
 })();
 </script>
 </body>
