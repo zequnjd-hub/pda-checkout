@@ -223,6 +223,7 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
 <section id="tab-issue">
  <div id="banner"></div>
  <div id="ptWarn"></div>
+ <div id="packHint" class="hide" style="font-size:13px;color:var(--mu);margin:-2px 0 8px;font-weight:600"></div>
  <div class="card"><div class="topgrid">
   <div><label class="lbl" for="fDate"><span data-i18n="lDate"></span> <i data-i18n="once"></i></label><input type="date" id="fDate"></div>
   <div class="dept"><span class="lbl"><span data-i18n="lDept"></span> <i data-i18n="once"></i></span>
@@ -263,7 +264,7 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
   <div><span class="lbl" data-i18n="lDate" data-i18n-title="shiftHint"></span><div class="fg"><input type="date" id="rDate" style="width:160px"><label style="white-space:nowrap"><input type="checkbox" id="rAll"> <span data-i18n="allDates"></span></label></div></div>
   <div><span class="lbl" data-i18n="shLbl"></span><div class="seg" id="rShift"><button data-s="" class="on" data-i18n="all"></button><button data-s="day" data-i18n="shDay"></button><button data-s="night" data-i18n="shNight"></button></div></div>
   <div><span class="lbl" data-i18n="lDept"></span><div class="seg" id="rDept"><button data-d="" class="on" data-i18n="all"></button><button data-d="Pick">Pick</button><button data-d="Pack">Pack</button><button data-d="Ship">Ship</button></div></div>
-  <div><label class="lbl" for="rStatus" data-i18n="stLbl"></label><select id="rStatus"><option value="" data-i18n="fAll"></option><option value="any" data-i18n="fAny"></option><option value="allret" data-i18n="fAllRet"></option><option value="pdaout" data-i18n="fPdaOut"></option><option value="pdaret" data-i18n="fPdaRet"></option><option value="keyout" data-i18n="fKeyOut"></option><option value="keyret" data-i18n="fKeyRet"></option></select></div>
+  <div><label class="lbl" for="rStatus" data-i18n="stLbl"></label><select id="rStatus"><option value="" data-i18n="fAll"></option><option value="any" data-i18n="fAny"></option><option value="allret" data-i18n="fAllRet"></option><option value="pdaout" data-i18n="fPdaOut"></option><option value="pdaret" data-i18n="fPdaRet"></option><option value="keyout" data-i18n="fKeyOut"></option><option value="keyret" data-i18n="fKeyRet"></option><option value="noret" data-i18n="fNoRet"></option></select></div>
   <div class="grow"><span class="lbl" data-i18n="searchLbl"></span><input type="search" id="rQ" data-i18n-ph="phSearch"></div>
  </div><div class="hint shhint" data-i18n="shiftHint"></div></div>
  <div class="bar">
@@ -336,15 +337,20 @@ var norm=function(s){return String(s==null?'':s).trim().toLowerCase().replace(/\
 function toast(m,ms){var el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on')},ms||2600)}
 
 /*PURE_START*/
-function partState(r,part){return part==='pda'?r.status:(r.key?r.keyStatus:'')}
-function anyOut(r){return r.status==='out'||r.keyStatus==='out'}
-// History status filter: ''=all, any=PDA or key still out, allret=nothing out, pdaout/pdaret, keyout/keyret (key options only match records with a key)
+function hasPda(r){return !!String(r.pda==null?'':r.pda).trim()}
+// a record needs a return only if it has a PDA # or a key; Pack table-only records are "closed" (无需回收 / No return needed)
+function needsReturn(r){return hasPda(r)||!!r.key}
+function partState(r,part){return part==='pda'?(hasPda(r)?r.status:''):(r.key?r.keyStatus:'')}
+function anyOut(r){return (hasPda(r)&&r.status==='out')||(!!r.key&&r.keyStatus==='out')}
+function isOutstanding(r){return needsReturn(r)&&anyOut(r)}
+// History status filter: ''=all, any=PDA or key still out, allret=needs return and nothing out (table-only records are neither out nor returned: only under All and 'noret'), noret=table-only (no return needed), pdaout/pdaret, keyout/keyret (key options only match records with a key)
 function statusMatch(r,f){
  switch(f){
-  case 'any':return anyOut(r);
-  case 'allret':return !anyOut(r);
-  case 'pdaout':return r.status==='out';
-  case 'pdaret':return r.status==='returned';
+  case 'any':return isOutstanding(r);
+  case 'allret':return needsReturn(r)&&!anyOut(r);
+  case 'noret':return !needsReturn(r);
+  case 'pdaout':return hasPda(r)&&r.status==='out';
+  case 'pdaret':return hasPda(r)&&r.status==='returned';
   case 'keyout':return !!r.key&&r.keyStatus==='out';
   case 'keyret':return !!r.key&&r.keyStatus==='returned';
   default:return true;
@@ -460,7 +466,7 @@ var I={
 zh:{
 
  shLbl:'班次',shDay:'早班',shNight:'夜班',shiftHint:'日期按班次开始日计算：夜班跨到次日凌晨仍算开始那天',
- lPackT:'打包桌号 (选填)',ptChip:'桌 {0}',dPtBatch:'本批打包桌号重复',dPtDay:'该日桌号已被使用：PDA #{0}（{1}）',
+ lPackT:'打包桌号',packHint:'打包：桌号或 PDA # 至少填一个',phPackT:'桌号或PDA#至少填一个',phPdaPack:'PDA #（有桌号可空）',stNoRet:'无需回收',fNoRet:'无需回收',eHalfPack:'打包：第 {0} 行需要填写 桌号 或 PDA #。',ptChip:'桌 {0}',dPtBatch:'本批打包桌号重复',dPtDay:'该日桌号已被使用：PDA #{0}（{1}）',
  ptV3Warn:'云端脚本需更新到 v3 才能把打包桌号保存到 Google Sheet（目前桌号只保存在本机）',
  fAll:'全部',fAny:'任一未还',fAllRet:'全部已还',fPdaOut:'PDA未还',fPdaRet:'PDA已还',fKeyOut:'钥匙未还',fKeyRet:'钥匙已还',sortHint:'点击排序',
  title:'PDA 领用与回收',brand:'PDA 领用与回收',brandSub:'数据仅保存在本机浏览器',
@@ -472,7 +478,7 @@ zh:{
  emptyAll:'✅ 全部已回收',needSel:'请至少勾选 1 条记录',needRetLead:'请填写回收人',cUndoRow:'确认撤销这条回收？该记录将回到待回收。',undone:'已撤销 {0} 项回收',revPda:'撤回PDA未还',revKey:'撤回钥匙未还',cRevPda:'确定将这条记录的 PDA 撤回为“未还”吗？它会重新进入待回收列表。',cRevKey:'确定将这条记录的钥匙撤回为“未还”吗？它会重新进入待回收列表。',revDone:'已撤回，重新进入待回收',
  upload:'上传名单',uploadFull:'上传名单 (Excel / CSV)',
  lDate:'日期',lDept:'部门',lLead:'发放人',lBorrower:'领取人',lPda:'PDA #',lKey:'key # (选填)',once:'一次选择',
- phLead:'你的名字',phName:'输入姓名或工号搜索…',phKey:'选填',clearRow:'清空此行',
+ phLead:'你的名字',phName:'输入姓名或工号搜索…',phKey:'选填',phPda:'PDA #',clearRow:'清空此行',
  add1:'+ 加 1 行',add10:'+ 加 10 行',clearBatch:'清空本批',
  kbHint:'键盘：Enter / Tab 依次跳转 领取人 → PDA # → (key # / 打包桌号) → 下一行；↑↓ 选择人名，Enter 确认。',
  allDates:'全部日期',all:'全部',searchLbl:'搜索 姓名 / PDA # / key # / 打包桌号',phSearch:'搜索…',
@@ -489,8 +495,8 @@ zh:{
  offList:'(名单外 · 手填)',ddNone:'无匹配 — 将按手填姓名保存',ddNoneQ:'无匹配 — 将按手填姓名保存：「{0}」',ddUsed:'已选 · ',
  dPdaBatch:'本批重复 PDA #{0}',dPdaDay:'该日已发放：{0}（{1}）',dNameBatch:'本批同一人出现多次',dNameDay:'该日已领取 PDA #{0}（{1}）',dKeyBatch:'本批 key # 重复',dKeyDay:'该日已记录 key # （PDA #{0}）',
  eDate:'请选择日期',eDateB:'日期不能为空。',eLead:'请填写发放人 / Lead',eLeadB:'留痕需要记录发放人。',
- eHalf:'有 {0} 行未填完整，无法提交',eHalfB:'第 {0} 行：每行必须同时填写「领取人」和「PDA #」（整行留空会被忽略）。',
- eNone:'没有可提交的记录',eNoneB:'请至少填写一组 领取人 + PDA #。',
+ eHalf:'有 {0} 行未填完整，无法提交',eHalfB:'第 {0} 行：每行必须同时填写「领取人」和「PDA #」（整行留空会被忽略）。打包部门可用「桌号」代替 PDA #。',
+ eNone:'没有可提交的记录',eNoneB:'请至少填写一组 领取人 + PDA #（打包可用桌号）。',
  rowN:'第{0}行',cDup:'发现 {0} 组疑似重复：\n\n{1}\n\n仍然要全部提交吗？',
  okT:'✅ 已成功提交 {0} 组',okDate:'日期 {0}',okDept:'部门 {0}',okLead:'发放人 {0}',okKeys:'含 key # {0} 条',okDup:'其中 {0} 组为确认后的重复',okEnd:'批次已重置，可开始下一班。',
  cClear:'清空本批所有已填内容？',cDelRec:'确认删除这条记录？\n（正式版将对 Lead 锁定删除权限，当前版本可删）',deleted:'已删除',
@@ -526,7 +532,7 @@ zh:{
 en:{
 
  shLbl:'Shift',shDay:'Day',shNight:'Night',shiftHint:'Date = shift start date: a night shift running past midnight belongs to the day it started',
- lPackT:'Pack table # (Optional)',ptChip:'Table {0}',dPtBatch:'Duplicate pack table # in this batch',dPtDay:'Table already in use that day: PDA #{0} ({1})',
+ lPackT:'Pack table #',packHint:'Pack: fill at least a table # or a PDA #',phPackT:'Table # or PDA # — at least one',phPdaPack:'PDA # (optional if table filled)',stNoRet:'No return needed',fNoRet:'No return needed',eHalfPack:'Pack: row {0} needs a table # or a PDA #.',ptChip:'Table {0}',dPtBatch:'Duplicate pack table # in this batch',dPtDay:'Table already in use that day: PDA #{0} ({1})',
  ptV3Warn:'Cloud script needs v3 to save pack table # to Google Sheets (currently kept on this device only)',
  fAll:'All',fAny:'Any out',fAllRet:'All returned',fPdaOut:'PDA out',fPdaRet:'PDA returned',fKeyOut:'Key out',fKeyRet:'Key returned',sortHint:'Click to sort',
  title:'PDA Checkout & Return',brand:'PDA Checkout & Return',brandSub:'Data stays in this browser only',
@@ -538,7 +544,7 @@ en:{
  emptyAll:'✅ All returned',needSel:'Select at least 1 record',needRetLead:'Please enter the Return Lead',cUndoRow:'Undo this return? The record goes back to Out.',undone:'Undid {0} item return(s)',revPda:'Revert PDA',revKey:'Revert key',cRevPda:'Revert this record\'s PDA to Out? It will go back to the Return list.',cRevKey:'Revert this record\'s key to Out? It will go back to the Return list.',revDone:'Reverted — back in the Return list',
  upload:'Upload Staff',uploadFull:'Upload Staff (Excel / CSV)',
  lDate:'Date',lDept:'Department',lLead:'Lead',lBorrower:'Borrower',lPda:'PDA #',lKey:'key # (Optional)',once:'set once',
- phLead:'Your name',phName:'Type name or ID to search…',phKey:'Optional',clearRow:'Clear this row',
+ phLead:'Your name',phName:'Type name or ID to search…',phKey:'Optional',phPda:'PDA #',clearRow:'Clear this row',
  add1:'+ Add 1 row',add10:'+ Add 10 rows',clearBatch:'Clear batch',
  kbHint:'Keyboard: Enter / Tab moves Borrower → PDA # → (key # / Pack table #) → next row; ↑↓ to pick a name, Enter to confirm.',
  allDates:'All dates',all:'All',searchLbl:'Search name / PDA # / key # / Pack table #',phSearch:'Search…',
@@ -555,8 +561,8 @@ en:{
  offList:'(Not in list · typed)',ddNone:'No match — will be saved as typed',ddNoneQ:'No match — will be saved as typed: "{0}"',ddUsed:'Selected · ',
  dPdaBatch:'Duplicate PDA #{0} in this batch',dPdaDay:'Already issued that day: {0} ({1})',dNameBatch:'Same person appears more than once in this batch',dNameDay:'Already borrowed PDA #{0} that day ({1})',dKeyBatch:'Duplicate key # in this batch',dKeyDay:'key # already recorded that day (PDA #{0})',
  eDate:'Please select a date',eDateB:'Date cannot be empty.',eLead:'Please enter the Lead',eLeadB:'The record needs to show who issued it.',
- eHalf:'{0} incomplete row(s) — cannot submit',eHalfB:'Row {0}: each row needs both a Borrower and a PDA # (fully empty rows are ignored).',
- eNone:'Nothing to submit',eNoneB:'Fill in at least one Borrower + PDA # pair.',
+ eHalf:'{0} incomplete row(s) — cannot submit',eHalfB:'Row {0}: each row needs both a Borrower and a PDA # (fully empty rows are ignored). Pack may use a table # instead of a PDA #.',
+ eNone:'Nothing to submit',eNoneB:'Fill in at least one Borrower + PDA # pair (Pack: a table # works too).',
  rowN:'Row {0}',cDup:'{0} possible duplicate(s) found:\n\n{1}\n\nSubmit all anyway?',
  okT:'✅ Submitted {0} record(s)',okDate:'Date {0}',okDept:'Department {0}',okLead:'Lead {0}',okKeys:'{0} with key #',okDup:'{0} confirmed duplicate(s)',okEnd:'Batch reset — ready for the next shift.',
  cClear:'Clear everything entered in this batch?',cDelRec:'Delete this record?\n(In production, deletion will be locked for Leads)',deleted:'Deleted',
@@ -658,9 +664,9 @@ function makeRow(i){
  var d=document.createElement('div');d.className='row'+(pick?'':' nokey')+(pack?' pack':'');d.dataset.i=i;
  d.innerHTML='<div class="no">'+(i+1)+'</div>'+
   '<div class="cell c-name"><span class="mlabel">'+esc(t('lBorrower'))+'</span><input type="text" class="in-name" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="'+esc(t('phName'))+'"><div class="tag"></div><div class="msg m-name"></div></div>'+
-  '<div class="cell c-pda"><span class="mlabel">PDA #</span><input type="text" class="in-pda" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="PDA #"><div class="msg m-pda"></div></div>'+
+  '<div class="cell c-pda"><span class="mlabel">PDA #</span><input type="text" class="in-pda" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="'+esc(t(pack?'phPdaPack':'phPda'))+'"><div class="msg m-pda"></div></div>'+
   (pick?'<div class="cell c-key"><span class="mlabel">'+esc(t('lKey'))+'</span><input type="text" class="in-key" autocomplete="off" placeholder="'+esc(t('phKey'))+'"><div class="msg m-key"></div></div>':'')+
-  (pack?'<div class="cell c-pt"><span class="mlabel">'+esc(t('lPackT'))+'</span><input type="text" class="in-pt" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="'+esc(t('phKey'))+'" aria-label="'+esc(t('lPackT'))+'"><div class="msg m-pt"></div></div>':'')+
+  (pack?'<div class="cell c-pt"><span class="mlabel">'+esc(t('lPackT'))+'</span><input type="text" class="in-pt" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="'+esc(t('phPackT'))+'" aria-label="'+esc(t('lPackT'))+'"><div class="msg m-pt"></div></div>':'')+
   '<div class="clr"><button class="btn del sm" tabindex="-1" title="'+esc(t('clearRow'))+'" aria-label="'+esc(t('clearRow'))+'">✕</button></div>';
  $('.in-name',d).value=r.name;$('.in-pda',d).value=r.pda;
  if(pick)$('.in-key',d).value=r.key;
@@ -669,6 +675,7 @@ function makeRow(i){
 }
 function renderRows(){
  var pick=dept==='Pick',pack=dept==='Pack';
+ var ph=$('#packHint');if(ph){ph.textContent=pack?t('packHint'):'';ph.classList.toggle('hide',!pack)}
  var h=$('#rhead');h.className='rhead'+(pick?'':' nokey')+(pack?' pack':'');
  h.innerHTML='<div></div><div>'+esc(t('lBorrower'))+'</div><div>PDA #</div>'+(pick?'<div>'+esc(t('lKey'))+'</div>':'')+(pack?'<div>'+esc(t('lPackT'))+'</div>':'')+'<div></div>';
  rowsEl.innerHTML='';
@@ -682,8 +689,10 @@ function focusField(i,cls){
  var el=rowEl(i);if(!el)return;var f=$(cls,el);if(f){f.focus();if(f.select)f.select()}
 }
 function appendRowsIfNeeded(){ if(rowsEl.children.length!==rows.length)renderRows() }
-function filled(r){return r.name.trim()&&String(r.pda).trim()}
-function touched(r){return r.name.trim()||String(r.pda).trim()||(dept==='Pick'&&r.key.trim())}
+function hasPt(r){return dept==='Pack'&&!!r.pt.trim()}
+// Pack: a row is complete with a name + (PDA # or table #); other depts need name + PDA #
+function filled(r){return !!r.name.trim()&&(!!String(r.pda).trim()||hasPt(r))}
+function touched(r){return r.name.trim()||String(r.pda).trim()||hasPt(r)||(dept==='Pick'&&r.key.trim())}
 
 rowsEl.addEventListener('input',function(e){
  var tg=e.target,d=tg.closest('.row');if(!d)return;var i=+d.dataset.i,r=rows[i];r.rid='';
@@ -783,17 +792,17 @@ function analyze(){
  var date=$('#fDate').value,pick=dept==='Pick',pack=dept==='Pack';
  var saved=records.filter(function(x){return x.date===date});
  var sp={},sn={},sk={};var spt={};
- saved.forEach(function(x){sp[String(x.pda)]=x;sn[norm(x.name)]=x;if(x.key)sk[norm(x.key)]=x;if(x.dept==='Pack'&&x.packTable&&x.status==='out')spt[norm(x.packTable)]=x});
+ saved.forEach(function(x){if(hasPda(x))sp[String(x.pda).trim()]=x;sn[norm(x.name)]=x;if(x.key)sk[norm(x.key)]=x;if(x.dept==='Pack'&&x.packTable&&x.status==='out')spt[norm(x.packTable)]=x});
  var cp={},cn={},ck={},cpt={};
  rows.forEach(function(r){if(String(r.pda).trim())cp[r.pda]=(cp[r.pda]||0)+1;if(r.name.trim())cn[norm(r.name)]=(cn[norm(r.name)]||0)+1;if(pick&&r.key.trim())ck[norm(r.key)]=(ck[norm(r.key)]||0)+1;if(pack&&norm(r.pt))cpt[norm(r.pt)]=(cpt[norm(r.pt)]||0)+1});
  return rows.map(function(r){
-  var o={pda:null,name:null,key:null,pt:null,half:false,hard:false};
+  var o={pda:null,name:null,key:null,pt:null,half:false,needId:false,hard:false};
   var p=String(r.pda).trim(),n=norm(r.name),k=norm(r.key),pt=norm(r.pt);
   if(p){if(cp[p]>1){o.pda={l:'e',t:t('dPdaBatch',p)};o.hard=true}else if(sp[p]){o.pda={l:'w',t:t('dPdaDay',sp[p].name,sp[p].dept)};o.hard=true}}
-  if(n){if(cn[n]>1){o.name={l:'e',t:t('dNameBatch')};o.hard=true}else if(sn[n]){o.name={l:'w',t:t('dNameDay',sn[n].pda,sn[n].dept)};o.hard=true}}
+  if(n){if(cn[n]>1){o.name={l:'e',t:t('dNameBatch')};o.hard=true}else if(sn[n]){o.name={l:'w',t:t('dNameDay',sn[n].pda||sn[n].packTable||'-',sn[n].dept)};o.hard=true}}
   if(pick&&k){if(ck[k]>1)o.key={l:'e',t:t('dKeyBatch')};else if(sk[k])o.key={l:'w',t:t('dKeyDay',sk[k].pda)}}
-  if(pack&&pt){if(cpt[pt]>1)o.pt={l:'w',t:t('dPtBatch')};else if(spt[pt])o.pt={l:'w',t:t('dPtDay',spt[pt].pda,spt[pt].name)}}
-  if(touched(r)&&!filled(r))o.half=true;
+  if(pack&&pt){if(cpt[pt]>1)o.pt={l:'w',t:t('dPtBatch')};else if(spt[pt])o.pt={l:'w',t:t('dPtDay',spt[pt].pda||'-',spt[pt].name)}}
+  if(touched(r)&&!filled(r)){o.half=true;if(pack&&n&&!p&&!pt)o.needId=true}
   return o;
  });
 }
@@ -808,9 +817,9 @@ function refresh(){
    if(m){inp.classList.add(m.l);el.className='msg '+m.l+' '+sel.slice(1);el.textContent=(m.l==='e'?'⛔ ':'⚠ ')+m.t}else{el.className='msg '+sel.slice(1);el.textContent=''}
    inp.classList.toggle('miss',!!miss&&!m)}
   setm(nm,'.m-name',o.name,o.half&&!r.name.trim());
-  setm(pd,'.m-pda',o.pda,o.half&&!String(r.pda).trim());
+  setm(pd,'.m-pda',o.pda,o.half&&!String(r.pda).trim()&&!(dept==='Pack'&&r.pt.trim()));
   if(ky)setm(ky,'.m-key',o.key,false);
-  if(pq)setm(pq,'.m-pt',o.pt,false);
+  if(pq)setm(pq,'.m-pt',o.pt,o.needId);
   var tag=$('.tag',d);var s=r.sid?staff.filter(function(x){return x.id===r.sid})[0]:null;
   tag.textContent=s?((s.id||'')+(s.position?(s.id?' · ':'')+s.position:'')):(r.name.trim()?t('offList'):'');
  });
@@ -844,13 +853,13 @@ $('#submit').addEventListener('click',function(){
  var a=analyze(),halfRows=[],ok=[];
  rows.forEach(function(r,i){if(a[i].half)halfRows.push(i+1);else if(filled(r))ok.push(i)});
  if(halfRows.length){
-  var hr=halfRows.join(lang==='zh'?'、':', ');
-  banner('err',function(){return [t('eHalf',halfRows.length),t('eHalfB',hr)]});
+  var sep=lang==='zh'?'、':', ',needId=halfRows.filter(function(n){return a[n-1].needId}),other=halfRows.filter(function(n){return !a[n-1].needId});
+  banner('err',function(){var b=[];needId.forEach(function(n){b.push(t('eHalfPack',n))});if(other.length)b.push(t('eHalfB',other.join(sep)));return [t('eHalf',halfRows.length),b.join(' ')]});
   var f=rowEl(halfRows[0]-1);if(f)f.scrollIntoView({block:'center',behavior:'smooth'});return}
  if(!ok.length){banner('err',function(){return [t('eNone'),t('eNoneB')]});return}
  var dupRows=ok.filter(function(i){return a[i].hard});
  if(dupRows.length){
-  var lines=dupRows.slice(0,8).map(function(i){var o=a[i];return t('rowN',i+1)+' '+rows[i].name+' / PDA '+rows[i].pda+'：'+[o.pda&&o.pda.t,o.name&&o.name.t].filter(Boolean).join('; ')}).join('\n');
+  var lines=dupRows.slice(0,8).map(function(i){var o=a[i];return t('rowN',i+1)+' '+rows[i].name+' / '+(String(rows[i].pda).trim()?'PDA '+rows[i].pda:t('lPackT')+' '+rows[i].pt)+'：'+[o.pda&&o.pda.t,o.name&&o.name.t].filter(Boolean).join('; ')}).join('\n');
   if(!confirm(t('cDup',dupRows.length,lines+(dupRows.length>8?'\n…':''))))return;
  }
  if(sy.submitting)return;
@@ -892,6 +901,8 @@ function filteredRecs(){
 function shLabel(r){return t(shiftOf(r)==='night'?'shNight':'shDay')}
 function shChip(r){return '<span class="chip '+shiftOf(r)+'">'+esc(shLabel(r))+'</span>'}
 function stLabel(s){return t(s==='returned'?'stRet':'stOut')}
+function pdaStLabel(r){return hasPda(r)?stLabel(r.status):t('stNoRet')}
+function pdaStChip(r){return hasPda(r)?stChip(r.status):'<span class="chip" style="background:#eef0f3;color:var(--mu)">'+esc(t('stNoRet'))+'</span>'}
 function stChip(s){if(!s)return '-';return '<span class="chip" style="'+(s==='returned'?'background:var(--grl);color:var(--gr)':'background:var(--aml);color:var(--am)')+'">'+esc(stLabel(s))+'</span>'}
 function retCell(at,by,note){return esc(at||'-')+' · '+esc(by||'-')+(note?' <span class="muted" style="font-size:11px">'+esc(note)+'</span>':'')}
 function tbl(list){
@@ -901,8 +912,8 @@ function tbl(list){
   var on=rSort.key===k,asc=on&&rSort.dir==='asc';
   return '<th aria-sort="'+(on?(asc?'ascending':'descending'):'none')+'"><button type="button" class="sh'+(on?' on':'')+'" data-sort="'+k+'" title="'+esc(t('sortHint'))+'">'+esc(h)+'<span class="ar" aria-hidden="true">'+(on?(asc?'▲':'▼'):'↕')+'</span></button></th>'}).join('')+'<th class="act"></th></tr></thead><tbody>'+
  list.map(function(r){
-  var rv=(r.status==='returned'?'<button class="btn sm" data-revert="'+esc(r.id)+'" data-part="pda"'+dis+'>'+esc(t('revPda'))+'</button> ':'')+(r.key&&r.keyStatus==='returned'?'<button class="btn sm" data-revert="'+esc(r.id)+'" data-part="key"'+dis+'>'+esc(t('revKey'))+'</button> ':'');
-  return '<tr><td><b>'+esc(r.pda)+'</b></td><td>'+esc(r.name)+(r.staffId?' <span class="muted" style="font-size:11px">'+esc(r.staffId)+'</span>':'')+'</td><td>'+esc(r.date)+'</td><td><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span></td><td>'+shChip(r)+'</td><td>'+(r.packTable?esc(r.packTable):'-')+'</td><td>'+esc(r.lead)+'</td><td>'+esc(r.ts)+'</td><td>'+stChip(r.status)+'</td><td>'+(r.status==='returned'?retCell(r.returnedAt,r.returnedBy,r.returnNote):'-')+'</td><td>'+(r.key?esc(r.key):'-')+'</td><td>'+(r.key?stChip(r.keyStatus):'-')+'</td><td>'+(r.key&&r.keyStatus==='returned'?retCell(r.keyReturnedAt,r.keyReturnedBy,r.keyReturnNote):'-')+'</td><td class="act">'+rv+(syncUrl?'<button class="btn del sm" disabled title="'+esc(t('delHintCloud'))+'" aria-label="'+esc(t('delHintCloud'))+'">'+esc(t('del'))+'</button>':'<button class="btn del sm" data-del="'+esc(r.id)+'">'+esc(t('del'))+'</button>')+'</td></tr>'}).join('')+'</tbody></table></div>';
+  var rv=(hasPda(r)&&r.status==='returned'?'<button class="btn sm" data-revert="'+esc(r.id)+'" data-part="pda"'+dis+'>'+esc(t('revPda'))+'</button> ':'')+(r.key&&r.keyStatus==='returned'?'<button class="btn sm" data-revert="'+esc(r.id)+'" data-part="key"'+dis+'>'+esc(t('revKey'))+'</button> ':'');
+  return '<tr><td><b>'+(hasPda(r)?esc(r.pda):'-')+'</b></td><td>'+esc(r.name)+(r.staffId?' <span class="muted" style="font-size:11px">'+esc(r.staffId)+'</span>':'')+'</td><td>'+esc(r.date)+'</td><td><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span></td><td>'+shChip(r)+'</td><td>'+(r.packTable?esc(r.packTable):'-')+'</td><td>'+esc(r.lead)+'</td><td>'+esc(r.ts)+'</td><td>'+pdaStChip(r)+'</td><td>'+(hasPda(r)&&r.status==='returned'?retCell(r.returnedAt,r.returnedBy,r.returnNote):'-')+'</td><td>'+(r.key?esc(r.key):'-')+'</td><td>'+(r.key?stChip(r.keyStatus):'-')+'</td><td>'+(r.key&&r.keyStatus==='returned'?retCell(r.keyReturnedAt,r.keyReturnedBy,r.keyReturnNote):'-')+'</td><td class="act">'+rv+(syncUrl?'<button class="btn del sm" disabled title="'+esc(t('delHintCloud'))+'" aria-label="'+esc(t('delHintCloud'))+'">'+esc(t('del'))+'</button>':'<button class="btn del sm" data-del="'+esc(r.id)+'">'+esc(t('del'))+'</button>')+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
 function renderRecords(){
  var l=filteredRecs();$('#rCount').textContent=t('nRecords',l.length);
@@ -943,7 +954,7 @@ $('#rOut').addEventListener('click',function(e){
  if(!confirm(t('cDelRec')))return;
  var id=b.dataset.del;records=records.filter(function(r){return r.id!==id});saveRecords();renderRecords();refresh();toast(t('deleted'));
 });
-function rowArr(r){return [r.pda,r.name,r.key||'-',r.date,r.dept,r.lead,r.ts,stLabel(r.status),r.returnedAt||'',r.returnedBy||'',r.returnNote||'',r.key?stLabel(r.keyStatus):'-',r.key&&r.keyStatus==='returned'?(r.keyReturnedAt||''):'',r.key&&r.keyStatus==='returned'?(r.keyReturnedBy||''):'',r.packTable||'-',shLabel(r)]}
+function rowArr(r){var hp=hasPda(r),rr=hp&&r.status==='returned';return [r.pda,r.name,r.key||'-',r.date,r.dept,r.lead,r.ts,pdaStLabel(r),rr?(r.returnedAt||''):'',rr?(r.returnedBy||''):'',r.returnNote||'',r.key?stLabel(r.keyStatus):'-',r.key&&r.keyStatus==='returned'?(r.keyReturnedAt||''):'',r.key&&r.keyStatus==='returned'?(r.keyReturnedBy||''):'',r.packTable||'-',shLabel(r)]}
 $('#btnCsv').onclick=function(){
  var l=filteredRecs();if(!l.length){toast(t('noExport'));return}
  var csv=[t('csvHead')].concat(l.map(rowArr)).map(function(a){return a.map(function(c){c=String(c);if(/^[=+\-@]/.test(c)&&c!=='-'&&!/^-?\d+$/.test(c))c="'"+c;return /[",\n\r]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\r\n');
@@ -976,7 +987,7 @@ function syncShiftUI(){
 $('#tLead').value=lsGet('pda.retLead','')||lsGet('pda.lead','');
 $('#tLead').addEventListener('input',function(){rt.leadTouched=true;lsSet('pda.retLead',this.value)});
 function saveRecords(){lsSet('pda.records.v1',records);updateBadge();if(curTab==='return')renderReturn()}
-function updateBadge(){var p=0,k=0;records.forEach(function(r){if(r.status==='out')p++;if(r.keyStatus==='out')k++});var b=$('#retBadge');b.textContent=p+k;b.classList.toggle('zero',!(p+k));b.title=t('badgeTip',p,k)}
+function updateBadge(){var p=0,k=0;records.forEach(function(r){if(hasPda(r)&&r.status==='out')p++;if(r.key&&r.keyStatus==='out')k++});var b=$('#retBadge');b.textContent=p+k;b.classList.toggle('zero',!(p+k));b.title=t('badgeTip',p,k)}
 function recById(id){for(var i=0;i<records.length;i++)if(records[i].id===id)return records[i];return null}
 function setPart(r,part,on,o){
  if(part==='pda'){
@@ -1001,6 +1012,7 @@ function retMatches(){
 }
 function partCell(r,part){
  var isP=part==='pda',lab=isP?'PDA':'key',num=isP?r.pda:r.key;
+ if(isP&&!hasPda(r))return '<div class="part none"><span class="muted">'+esc(t('stNoRet'))+'</span></div>';
  if(!isP&&!r.key)return '<div class="part none"><span class="muted">-</span></div>';
  var num_='<span class="pnum"><span class="mlabel">'+lab+'</span><b>'+esc(num)+'</b></span>';
  if(partState(r,part)==='returned'){
@@ -1011,10 +1023,10 @@ function partCell(r,part){
  return '<label class="part'+(on?' sel':'')+'"><input type="checkbox" class="bigck" data-id="'+esc(r.id)+'" data-part="'+part+'"'+(on?' checked':'')+'>'+num_+'</label>';
 }
 function retRow(r){
- var full=!anyOut(r);
+ var closed=!needsReturn(r),full=!closed&&!anyOut(r);
  var nm='<div class="rname">'+esc(r.name)+(r.staffId?'<span class="sid">'+esc(r.staffId)+'</span>':'')+'</div>';
  var undo=full?'<div style="margin-top:4px"><button class="btn sm" data-undo="'+esc(r.id)+'">'+esc(t('undoRet'))+'</button></div>':'';
- return '<div class="rrow2'+(full?' done':'')+'"><div class="c-name">'+nm+undo+'</div><div class="c-meta"><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span> <span class="rmeta">'+esc(r.date)+'</span> '+shChip(r)+'</div>'+'<div class="pwrap">'+partCell(r,'pda')+(r.dept==='Pack'&&r.packTable?'<span class="chip ptchip">'+esc(t('ptChip',r.packTable))+'</span>':'')+'</div>'+partCell(r,'key')+'</div>';
+ return '<div class="rrow2'+(full||closed?' done':'')+'"><div class="c-name">'+nm+undo+'</div><div class="c-meta"><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span> <span class="rmeta">'+esc(r.date)+'</span> '+shChip(r)+'</div>'+'<div class="pwrap">'+partCell(r,'pda')+(r.dept==='Pack'&&r.packTable?'<span class="chip ptchip">'+esc(t('ptChip',r.packTable))+'</span>':'')+'</div>'+partCell(r,'key')+'</div>';
 }
 function updateRetBar(){
  var c=countParts(stagedItems()),v=rt.vis.length;
@@ -1025,15 +1037,16 @@ function updateRetBar(){
 function updateRetWarn(){var el=$('#retWarn');if(!el)return;var show=!!syncUrl&&sy.state==='ok'&&!cloudV2;el.innerHTML=show?'<div class="banner warn">'+esc(t('oldScript'))+'</div>':''}
 function renderReturn(){
  pruneSel();
- var m=retMatches(),outL=m.filter(anyOut),retL=m.filter(function(r){return !anyOut(r)});
+ var m=retMatches(),outL=m.filter(isOutstanding),retL=m.filter(function(r){return needsReturn(r)&&!anyOut(r)}),closedL=m.filter(function(r){return !needsReturn(r)});
+ var mr=m.filter(needsReturn);
  retL.sort(function(a,b){return (a.returnedAt||'')<(b.returnedAt||'')?1:-1});
  outL.sort(function(a,b){return a.ts<b.ts?1:a.ts>b.ts?-1:0});
- rt.vis=[];outL.forEach(function(r){if(r.status==='out')rt.vis.push({id:r.id,part:'pda'});if(r.keyStatus==='out')rt.vis.push({id:r.id,part:'key'})});
+ rt.vis=[];outL.forEach(function(r){if(hasPda(r)&&r.status==='out')rt.vis.push({id:r.id,part:'pda'});if(r.key&&r.keyStatus==='out')rt.vis.push({id:r.id,part:'key'})});
  var mk=m.filter(function(r){return !!r.key});
- $('#sumI').textContent=m.length;$('#sumR').textContent=m.filter(function(r){return r.status==='returned'}).length;$('#sumU').textContent=m.filter(function(r){return r.status==='out'}).length;
+ var mp=mr.filter(hasPda);$('#sumI').textContent=mp.length;$('#sumR').textContent=mp.filter(function(r){return r.status==='returned'}).length;$('#sumU').textContent=mp.filter(function(r){return r.status==='out'}).length;
  $('#sumKI').textContent=mk.length;$('#sumKR').textContent=mk.filter(function(r){return r.keyStatus==='returned'}).length;$('#sumKU').textContent=mk.filter(function(r){return r.keyStatus==='out'}).length;
- var showRet=$('#tShowRet').checked,list=showRet?outL.concat(retL):outL,h='';
- if(!outL.length&&!(showRet&&retL.length))h='<div class="card muted" style="text-align:center;padding:30px;font-size:16px">'+esc(m.length?t('emptyAll'):t('noRecords'))+'</div>';
+ var showRet=$('#tShowRet').checked,list=showRet?outL.concat(retL,closedL):outL,h='';
+ if(!outL.length&&!(showRet&&(retL.length||closedL.length)))h='<div class="card muted" style="text-align:center;padding:30px;font-size:16px">'+esc(m.length?t('emptyAll'):t('noRecords'))+'</div>';
  else{
   var hd='<div class="rhead2"><div>'+esc(t('lBorrower'))+'</div><div>'+esc(t('colDeptDate'))+'</div><div>PDA #</div><div>key #</div></div>';
   var groups=rt.dept?[rt.dept]:['Pick','Pack','Ship'];

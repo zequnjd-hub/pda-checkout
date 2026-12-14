@@ -37,6 +37,11 @@ History: click the PDA #, Borrower, date or Pack table # headers to sort ascendi
 Shifts are derived from the issue time: Day 06:00–17:59, Night 18:00–05:59 next morning. A night shift belongs to the date it started (issued 02:00 counts as the previous day's night shift), and the date filter uses that shift start date. History and Return have a shift filter (All / Day / Night); Return defaults to the current shift by the device clock. CSV and Copy include a shift column.
 班次由发放时间推算：早班 06:00–17:59，夜班 18:00–次日 05:59。夜班归属开始那天（凌晨 02:00 发放算前一天的夜班），日期筛选按班次开始日计算。历史留痕和回收闭环都有班次筛选（全部 / 早班 / 夜班）；回收页默认按设备时间选当前班次。CSV 和复制结果末尾带班次列。
 
+## Pack rows: table # or PDA # / 打包行：桌号或 PDA #
+
+For Pack, each row needs a name plus at least one of Pack table # or PDA #. A Pack record with only a table # has nothing to return and is shown as "无需回收 / No return needed" (not in the unreturned list). Pick and Ship still require a PDA #.
+打包部门每行需要姓名，并且「打包桌号」或「PDA #」至少填一个。只填桌号的打包记录无需回收，显示为「无需回收」，不进入待回收列表。Pick 和 Ship 仍必须填 PDA #。
+
 ## Files
 
 - `index.html` — the whole app (no build step).
