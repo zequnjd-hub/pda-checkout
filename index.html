@@ -77,6 +77,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--pr);box-shadow:0 0 0 
 .tw td.act,.tw th.act{white-space:nowrap}
 @media(max-width:760px){.tw td.act,.tw th.act{position:sticky;right:0;background:#fff;box-shadow:-6px 0 6px -6px rgba(0,0,0,.25)}}
 table{border-collapse:collapse;width:100%;min-width:760px}
+.tw table{min-width:1180px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef0f3;white-space:nowrap}
 th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
 .chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--prl);color:var(--pr)}
@@ -114,14 +115,25 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
 .rtool{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
 .rtool label{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;min-height:44px}
 .bigck{width:30px;height:30px;flex:none;cursor:pointer;accent-color:var(--pr);margin:0}
-.rrow{display:flex;align-items:center;gap:14px;padding:10px 12px;border-top:1px solid #f0f1f4;min-height:60px;cursor:pointer;background:#fff}
-.rrow.sel{background:var(--prl)}
-.rrow.done{opacity:.55;background:#f3f4f6;cursor:default}
-.rrow .sp{width:30px;flex:none}
-.rrow .rmain{flex:1;min-width:0}
-.rrow .rname{font-weight:700;font-size:16px}
-.rrow .sid{font-weight:400;font-size:11px;color:var(--mu);margin-left:4px}
-.rrow .rmeta{font-size:13px;color:var(--mu)}.rrow .rmeta b{color:var(--tx);font-size:15px}
+.rhead2,.rrow2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 170px 170px;gap:10px;align-items:center}
+.rhead2{font-size:12px;color:var(--mu);font-weight:600;padding:8px 12px;background:#fafbfc;border-bottom:1px solid var(--bd)}
+.rrow2{padding:8px 12px;border-top:1px solid #f0f1f4;background:#fff}
+.rhead2+.rrow2{border-top:0}
+.rrow2.done{opacity:.6;background:#f3f4f6}
+.rrow2 .rname{font-weight:700;font-size:16px}
+.rrow2 .sid{font-weight:400;font-size:11px;color:var(--mu);margin-left:4px}
+.rrow2 .rmeta{font-size:13px;color:var(--mu)}
+.part{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;border-radius:8px;padding:2px 6px;flex-wrap:wrap}
+.part.sel{background:var(--prl)}
+.part.done,.part.none{cursor:default;color:var(--mu)}
+.part.done{background:#eceef2}
+.part .pnum b{font-size:16px;color:var(--tx)}
+.part.done .pnum b{color:var(--mu)}
+.part .mlabel{display:none}
+.pdone{font-size:11.5px;color:var(--mu);flex-basis:100%;line-height:1.3}
+.sumcap{font-size:12px;font-weight:700;color:var(--mu);margin:4px 2px 4px}
+.rsel{display:flex;gap:8px;flex-wrap:wrap}
+.rsel .btn{min-height:44px}
 .rlist{padding:0;overflow:hidden}
 .retbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .retbar .cnt{font-weight:700;font-size:16px;min-width:110px}
@@ -164,6 +176,16 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
  .pill{padding:4px 9px;font-size:12px}
  .md{padding:14px}.syacts .btn{flex:1 1 100%}
  .stats{grid-template-columns:repeat(2,1fr)}
+ .rhead2{display:none}
+ .rrow2{grid-template-columns:1fr 1fr;gap:8px}
+ .rrow2 .c-name,.rrow2 .c-meta{grid-column:1/-1}
+ .part{border:1px solid var(--bd);min-height:58px;padding:6px 10px;background:#fff}
+ .part.sel{background:var(--prl);border-color:var(--pr)}
+ .part.done{background:#eceef2}
+ .part.none{display:none}
+ .part .mlabel{display:inline;font-size:13px;color:var(--mu);font-weight:700;margin-right:6px}
+ .part .bigck{width:36px;height:36px}
+ .rsel .btn{flex:1 1 40%}
 }
 @media(max-width:520px){.tools{flex-basis:100%;justify-content:flex-end}.pill{max-width:46vw;overflow:hidden;text-overflow:ellipsis}}
 </style>
@@ -205,16 +227,20 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
 <!-- RETURN -->
 <section id="tab-return" class="hide">
  <div id="retBanner"></div>
+ <div id="retWarn"></div>
  <div class="syncInfo" style="margin:0 2px 8px"></div>
  <div class="bigpills" id="tDept"><button data-d="" class="on" data-i18n="all"></button><button data-d="Pick">Pick</button><button data-d="Pack">Pack</button><button data-d="Ship">Ship</button></div>
  <div class="card"><div class="filters" style="grid-template-columns:auto 1fr">
   <div><span class="lbl" data-i18n="lDate"></span><div class="fg"><input type="date" id="tDate" style="width:160px"><label style="white-space:nowrap"><input type="checkbox" id="tAll"> <span data-i18n="allDates"></span></label></div></div>
   <div><span class="lbl" data-i18n="searchLbl"></span><input type="search" id="tQ" data-i18n-ph="phSearch"></div>
  </div></div>
+ <div class="sumcap" data-i18n="sumPda"></div>
  <div class="sumbar"><div><b id="sumI">0</b><span data-i18n="sumIssued"></span></div><div class="r"><b id="sumR">0</b><span data-i18n="sumRet"></span></div><div class="u"><b id="sumU">0</b><span data-i18n="sumOut"></span></div></div>
+ <div class="sumcap" data-i18n="sumKey"></div>
+ <div class="sumbar"><div><b id="sumKI">0</b><span data-i18n="sumIssued"></span></div><div class="r"><b id="sumKR">0</b><span data-i18n="sumRet"></span></div><div class="u"><b id="sumKU">0</b><span data-i18n="sumOut"></span></div></div>
  <div class="rtool">
-  <label><input type="checkbox" class="bigck" id="tSelAll"> <span data-i18n="selAll"></span></label>
-  <label style="font-weight:500"><input type="checkbox" id="tShowRet"> <span data-i18n="showRet"></span></label>
+  <div class="rsel"><button class="btn" id="tSelAll" type="button" data-i18n="selAll"></button><button class="btn" id="tSelPda" type="button" data-i18n="selPda"></button><button class="btn" id="tSelKey" type="button" data-i18n="selKey"></button><button class="btn" id="tClr" type="button" data-i18n="clearSel"></button></div>
+  <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;min-height:44px"><input type="checkbox" id="tShowRet"> <span data-i18n="showRet"></span></label>
  </div>
  <div id="tList"></div>
 </section>
@@ -295,16 +321,68 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast
 var norm=function(s){return String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' ')};
 function toast(m,ms){var el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on')},ms||2600)}
 
+/*PURE_START*/
+function partState(r,part){return part==='pda'?r.status:(r.key?r.keyStatus:'')}
+function anyOut(r){return r.status==='out'||r.keyStatus==='out'}
+// bring an old/partial localStorage record up to the split PDA/key model (legacy: key returned together with the PDA)
+function migrateRec(r){
+ var ch=false;
+ if(r.status!=='out'&&r.status!=='returned'){r.status='out';ch=true}
+ if(r.returnedAt===undefined){r.returnedAt=null;ch=true}
+ if(r.returnedBy==null){r.returnedBy='';ch=true}
+ if(r.returnNote==null){r.returnNote='';ch=true}
+ if(r.status==='out'&&r.returnedAt){r.returnedAt=null;ch=true}
+ if(!r.key){if(r.keyStatus!==''){r.keyStatus='';ch=true}}
+ else if(r.keyStatus!=='out'&&r.keyStatus!=='returned'){
+  r.keyStatus=r.status;ch=true;
+  if(r.status==='returned'){r.keyReturnedAt=r.returnedAt;r.keyReturnedBy=r.returnedBy;r.keyReturnNote=r.returnNote}
+ }
+ if(r.keyReturnedAt===undefined){r.keyReturnedAt=null;ch=true}
+ if(r.keyReturnedBy==null){r.keyReturnedBy='';ch=true}
+ if(r.keyReturnNote==null){r.keyReturnNote='';ch=true}
+ if(r.keyStatus!=='returned'&&r.keyReturnedAt){r.keyReturnedAt=null;ch=true}
+ return ch;
+}
+// app record <-> sheet row (new columns at the END of the row object)
+function toRow(r){var kr=r.keyStatus==='returned';return {record_id:r.id,date:r.date,department:r.dept,staff_name:r.name,staff_id:r.staffId||'',pda_number:String(r.pda),key_number:r.key||'',issued_by:r.lead,issued_at:r.ts,status:r.status==='returned'?'returned':'out',returned_at:r.status==='returned'?(r.returnedAt||''):'',returned_by:r.status==='returned'?(r.returnedBy||''):'',key_status:r.key?(kr?'returned':'out'):'',key_returned_at:r.key&&kr?(r.keyReturnedAt||''):'',key_returned_by:r.key&&kr?(r.keyReturnedBy||''):''}}
+function fromRow(o){
+ if(!o||!o.record_id)return null;var ret=o.status==='returned',d=String(o.date||'');
+ if(/^\d{4}-\d{2}-\d{2}./.test(d))d=d.slice(0,10);
+ var hasKey=!!String(o.key_number==null?'':o.key_number).trim(),ks='',kat=null,kby='';
+ if(hasKey){
+  if(o.key_status==='returned'||o.key_status==='out'){ks=o.key_status;if(ks==='returned'){kat=String(o.key_returned_at||'');kby=String(o.key_returned_by||'')}}
+  else{ks=ret?'returned':'out';if(ret){kat=String(o.returned_at||'');kby=String(o.returned_by||'')}} // legacy row: key followed the PDA
+ }
+ return {id:String(o.record_id),pda:String(o.pda_number||''),name:String(o.staff_name||''),staffId:String(o.staff_id||''),key:String(o.key_number||''),date:d,dept:String(o.department||''),lead:String(o.issued_by||''),ts:String(o.issued_at||''),status:ret?'returned':'out',returnedAt:ret?String(o.returned_at||''):null,returnedAtISO:null,returnedBy:ret?String(o.returned_by||''):'',returnNote:'',keyStatus:ks,keyReturnedAt:kat,keyReturnedBy:kby,keyReturnNote:''};
+}
+// group staged items {id,part} into one POST per parts-set. mode 'return' acts on parts that are out, 'undo' on parts that are returned.
+// A record whose selection does not cover all its eligible parts is "partial"; an old (v1) cloud script cannot do that, so it is blocked.
+function planGroups(items,recs,mode,v2){
+ var want=mode==='undo'?'returned':'out',map={},req={},order=[];
+ recs.forEach(function(r){map[r.id]=r});
+ items.forEach(function(it){var r=map[it.id];if(!r||partState(r,it.part)!==want)return;
+  if(!req[it.id]){req[it.id]={};order.push(it.id)}req[it.id][it.part]=1});
+ var G={},blocked=[];
+ order.forEach(function(id){
+  var r=map[id],P=req[id],all=['pda','key'].filter(function(p){return partState(r,p)===want}),ps=['pda','key'].filter(function(p){return P[p]});
+  if(ps.length<all.length&&!v2){ps.forEach(function(p){blocked.push({id:id,part:p})});return}
+  var k=ps.join('+');if(!G[k])G[k]={parts:ps,ids:[],items:[]};
+  G[k].ids.push(id);ps.forEach(function(p){G[k].items.push({id:id,part:p})});
+ });
+ return {groups:['pda','key','pda+key'].map(function(k){return G[k]}).filter(Boolean),blocked:blocked};
+}
+/*PURE_END*/
+
 /* ---------- i18n ---------- */
 var I={
 zh:{
  title:'PDA 领用与回收',brand:'PDA 领用与回收',brandSub:'数据仅保存在本机浏览器',
  tabIssue:'开班发放',tabReturn:'回收闭环',tabRecords:'历史留痕',tabStaff:'人员名单',
  stLbl:'状态',stOut:'待回收',stRet:'已回收',thRetAt:'回收时间',thRetBy:'回收人',thNote:'备注',
- sumIssued:'总借出',sumRet:'已回收',sumOut:'待回收',selAll:'全选',selN:'已选 {0} 条',showRet:'显示已回收',
+ sumIssued:'总借出',sumRet:'已回收',sumOut:'待回收',selAll:'全选',selN:'已选 {0} 项 (PDA {1} · 钥匙 {2})',showRet:'显示已回收',
  phRetLead:'回收人（必填）',phNote:'备注（选填）',submitRet:'确认回收提交',undo:'撤销',undoRet:'撤销回收',
- retDone:'✅ 已回收 {0} 条',retSub:'回收人 {0} · {1}',retNote:'备注：{0}',retAtBy:'{0} 回收 · {1}',
- emptyAll:'✅ 全部已回收',needSel:'请至少勾选 1 条记录',needRetLead:'请填写回收人',cUndoRow:'确认撤销这条回收？该记录将回到待回收。',undone:'已撤销 {0} 条回收',revOut:'撤回未还',cRevOut:'确定将这条记录撤回为“未还”吗？它会重新进入待回收列表。',revDone:'已撤回，重新进入待回收',
+ retDone:'✅ 已回收 {0} 项 (PDA {1} · 钥匙 {2})',retSub:'回收人 {0} · {1}',retNote:'备注：{0}',retAtBy:'{0} 回收 · {1}',
+ emptyAll:'✅ 全部已回收',needSel:'请至少勾选 1 条记录',needRetLead:'请填写回收人',cUndoRow:'确认撤销这条回收？该记录将回到待回收。',undone:'已撤销 {0} 项回收',revPda:'撤回PDA未还',revKey:'撤回钥匙未还',cRevPda:'确定将这条记录的 PDA 撤回为“未还”吗？它会重新进入待回收列表。',cRevKey:'确定将这条记录的钥匙撤回为“未还”吗？它会重新进入待回收列表。',revDone:'已撤回，重新进入待回收',
  upload:'上传名单',uploadFull:'上传名单 (Excel / CSV)',
  lDate:'日期',lDept:'部门',lLead:'发放人',lBorrower:'领取人',lPda:'PDA #',lKey:'key # (选填)',once:'一次选择',
  phLead:'你的名字',phName:'输入姓名或工号搜索…',phKey:'选填',clearRow:'清空此行',
@@ -330,7 +408,8 @@ zh:{
  okT:'✅ 已成功提交 {0} 组',okDate:'日期 {0}',okDept:'部门 {0}',okLead:'发放人 {0}',okKeys:'含 key # {0} 条',okDup:'其中 {0} 组为确认后的重复',okEnd:'批次已重置，可开始下一班。',
  cClear:'清空本批所有已填内容？',cDelRec:'确认删除这条记录？\n（正式版将对 Lead 锁定删除权限，当前版本可删）',deleted:'已删除',
  noExport:'没有可导出的记录',exported:'已导出 {0} 条',noCopy:'没有可复制的记录',copied:'已复制 {0} 条，可直接粘贴到 Lark / Google Sheets',copyFail:'复制失败，请使用导出 CSV',
- csvHead:['PDA #','领取人','key #','日期','部门','发放人','提交时间','状态','回收时间','回收人','备注'],
+ csvHead:['PDA #','领取人','key #','日期','部门','发放人','提交时间','状态','回收时间','回收人','备注','key 状态','key 回收时间','key 回收人'],
+ histHead:['PDA #','领取人','日期','部门','发放人','提交时间','PDA 状态','PDA 回收时间/人','key #','key 状态','key 回收时间/人'],
  storeFail:'⚠ 本地存储失败（可能是隐私模式）',
  cDelStaff:'从名单中删除 {0}？',cReset:'恢复为内置的默认名单（{0} 人）？当前名单修改将丢失。',resetDone:'已恢复默认名单',
  needName:'请输入姓名',exists:'已存在，未重复添加',added:'已添加 {0}',
@@ -350,16 +429,21 @@ zh:{
  netErr:'网络错误，无法连接云端',timeoutErr:'请求超时',badResp:'云端返回内容无法识别（请确认已部署为网页应用，访问权限为「任何人」）',
  stSynced:'员工名单已同步到云端',stFail:'⚠️ 员工名单同步失败：{0}（本机修改已保留）',stPending:'名单尚未同步',stSrcLbl:'名单来源: ',stSrcCloud:'云端 Google Sheet',stSrcLocal:'本机',stSyncBtn:'同步名单',stPushBtn:'上传本机名单到云端',stPushConfirm:'用本机名单（{0} 人）覆盖云端整个 Staff 表？',stSyncing:'正在同步名单…',stPulled:'已从云端载入员工名单（{0} 人）',syncFailT:'⚠️ 同步失败：{0}',submitting:'提交中…',okCloud:'已保存到云端',
  subFailT:'❌ 提交到云端失败',subFailB:'{0}。本机数据安全，本批内容仍保留在屏幕上，可直接重新提交（不会重复）。',retFail:'❌ 云端回收失败：{0}。本地状态未改变，请重试。',undoFail:'❌ 云端撤销失败：{0}。本地状态未改变，请重试。',
- retMissing:'⚠ 有 {0} 条在云端表格中找不到（可能已被删除），已重新同步',delHintCloud:'云端模式下请在 Google Sheet 中删除'
+ retMissing:'⚠ 有 {0} 条在云端表格中找不到（可能已被删除），已重新同步',delHintCloud:'云端模式下请在 Google Sheet 中删除',
+ selPda:'全选PDA',selKey:'全选钥匙',clearSel:'清除选择',sumPda:'PDA',sumKey:'钥匙 key（仅有钥匙的记录）',
+ badgeTip:'待回收项数 = 未还 PDA {0} 个 + 未还钥匙 {1} 把',colDeptDate:'部门 / 日期',partDone:'✓ 已还 ({0} · {1})',
+ oldScript:'云端脚本版本较旧，暂不支持单独归还 PDA/钥匙，请先更新脚本（Apps Script 新版本）',oldScriptT:'⚠️ 云端脚本版本较旧',
+ retBlockedB:'{0} 项因云端脚本过旧未发送，仍保持勾选。请更新 Apps Script 新版本，或把该记录的 PDA 和钥匙一起勾选。',
+ retPartFailT:'❌ 部分回收未成功',retPartFailB:'{0} 项提交失败：{1}。这些项仍保持勾选，可直接重试；已成功 {2} 项。'
 },
 en:{
  title:'PDA Checkout & Return',brand:'PDA Checkout & Return',brandSub:'Data stays in this browser only',
  tabIssue:'Shift Issue',tabReturn:'Return',tabRecords:'History',tabStaff:'Staff',
  stLbl:'Status',stOut:'Out',stRet:'Returned',thRetAt:'Returned At',thRetBy:'Returned By',thNote:'Note',
- sumIssued:'Issued',sumRet:'Returned',sumOut:'Unreturned',selAll:'Select All',selN:'{0} selected',showRet:'Show returned',
+ sumIssued:'Issued',sumRet:'Returned',sumOut:'Unreturned',selAll:'Select All',selN:'{0} selected (PDA {1} · key {2})',showRet:'Show returned',
  phRetLead:'Return Lead (required)',phNote:'Note (optional)',submitRet:'Submit Return',undo:'Undo',undoRet:'Undo return',
- retDone:'✅ Returned {0} record(s)',retSub:'Return Lead {0} · {1}',retNote:'Note: {0}',retAtBy:'Returned {0} · by {1}',
- emptyAll:'✅ All returned',needSel:'Select at least 1 record',needRetLead:'Please enter the Return Lead',cUndoRow:'Undo this return? The record goes back to Out.',undone:'Undid {0} return(s)',revOut:'Revert to Out',cRevOut:'Revert this record to Out? It will go back to the Return list.',revDone:'Reverted — back in the Return list',
+ retDone:'✅ Returned {0} item(s) (PDA {1} · key {2})',retSub:'Return Lead {0} · {1}',retNote:'Note: {0}',retAtBy:'Returned {0} · by {1}',
+ emptyAll:'✅ All returned',needSel:'Select at least 1 record',needRetLead:'Please enter the Return Lead',cUndoRow:'Undo this return? The record goes back to Out.',undone:'Undid {0} item return(s)',revPda:'Revert PDA',revKey:'Revert key',cRevPda:'Revert this record\'s PDA to Out? It will go back to the Return list.',cRevKey:'Revert this record\'s key to Out? It will go back to the Return list.',revDone:'Reverted — back in the Return list',
  upload:'Upload Staff',uploadFull:'Upload Staff (Excel / CSV)',
  lDate:'Date',lDept:'Department',lLead:'Lead',lBorrower:'Borrower',lPda:'PDA #',lKey:'key # (Optional)',once:'set once',
  phLead:'Your name',phName:'Type name or ID to search…',phKey:'Optional',clearRow:'Clear this row',
@@ -385,7 +469,8 @@ en:{
  okT:'✅ Submitted {0} record(s)',okDate:'Date {0}',okDept:'Department {0}',okLead:'Lead {0}',okKeys:'{0} with key #',okDup:'{0} confirmed duplicate(s)',okEnd:'Batch reset — ready for the next shift.',
  cClear:'Clear everything entered in this batch?',cDelRec:'Delete this record?\n(In production, deletion will be locked for Leads)',deleted:'Deleted',
  noExport:'No records to export',exported:'Exported {0} record(s)',noCopy:'No records to copy',copied:'Copied {0} record(s) — paste straight into Lark / Google Sheets',copyFail:'Copy failed — please use Export CSV',
- csvHead:['PDA #','Borrower','Key #','Date','Department','Lead','Submitted At','Status','Returned At','Returned By','Note'],
+ csvHead:['PDA #','Borrower','Key #','Date','Department','Lead','Submitted At','Status','Returned At','Returned By','Note','Key Status','Key Returned At','Key Returned By'],
+ histHead:['PDA #','Borrower','Date','Dept','Lead','Submitted At','PDA Status','PDA Returned At / By','Key #','Key Status','Key Returned At / By'],
  storeFail:'⚠ Local storage failed (private mode?)',
  cDelStaff:'Remove {0} from the staff list?',cReset:'Reset to the built-in default list ({0} people)? Your changes will be lost.',resetDone:'Default staff list restored',
  needName:'Please enter a name',exists:'Already exists — not added again',added:'Added {0}',
@@ -405,8 +490,13 @@ en:{
  netErr:'Network error — cannot reach the cloud',timeoutErr:'Request timed out',badResp:'Unrecognised cloud response (make sure it is deployed as a Web app with access "Anyone")',
  stSynced:'Staff list synced to cloud',stFail:'⚠️ Staff sync failed: {0} (local change kept)',stPending:'Staff not synced yet',stSrcLbl:'Staff source: ',stSrcCloud:'Google Sheet',stSrcLocal:'Local',stSyncBtn:'Sync staff',stPushBtn:'Push staff to cloud',stPushConfirm:'Overwrite the whole cloud Staff tab with the local list ({0} people)?',stSyncing:'Syncing staff…',stPulled:'Staff list loaded from cloud ({0} people)',syncFailT:'⚠️ Sync failed: {0}',submitting:'Submitting…',okCloud:'Saved to the cloud',
  subFailT:'❌ Cloud submit failed',subFailB:'{0}. Your data is safe: the batch is still on screen and can be resubmitted (no duplicates).',retFail:'❌ Cloud return failed: {0}. Local state unchanged — please retry.',undoFail:'❌ Cloud undo failed: {0}. Local state unchanged — please retry.',
- retMissing:'⚠ {0} record(s) not found in the cloud sheet (maybe deleted); re-synced',delHintCloud:'In cloud mode, delete rows in Google Sheets'
-}};
+ retMissing:'⚠ {0} record(s) not found in the cloud sheet (maybe deleted); re-synced',delHintCloud:'In cloud mode, delete rows in Google Sheets',
+ selPda:'All PDAs',selKey:'All keys',clearSel:'Clear',sumPda:'PDA',sumKey:'Keys (records with a key only)',
+ badgeTip:'Outstanding items = {0} PDA(s) + {1} key(s) not yet returned',colDeptDate:'Dept / Date',partDone:'✓ Returned ({0} · {1})',
+ oldScript:'Cloud script is outdated: partial return not supported yet — update the Apps Script',oldScriptT:'⚠️ Cloud script is outdated',
+ retBlockedB:'{0} item(s) were not sent because the cloud script is outdated; they stay ticked. Update the Apps Script, or tick both PDA and key of that record.',
+ retPartFailT:'❌ Some returns failed',retPartFailB:'{0} item(s) failed: {1}. They stay ticked so you can retry; {2} item(s) succeeded.'
+}};;
 var lang=lsGet('pda.lang','zh');if(lang!=='zh'&&lang!=='en')lang='zh';
 function t(k){var s=(I[lang]||{})[k];if(s==null)s=I.zh[k];if(s==null)return k;if(typeof s!=='string')return s;
  for(var a=1;a<arguments.length;a++)s=s.split('{'+(a-1)+'}').join(arguments[a]);return s}
@@ -422,13 +512,7 @@ var staff=lsGet('pda.staff.v1',null);
 if(!Array.isArray(staff)||!staff.length){staff=DEFAULT_STAFF.slice();lsSet('pda.staff.v1',staff)}
 var records=lsGet('pda.records.v1',[]);
 if(!Array.isArray(records))records=[];
-(function(){var ch=false;records.forEach(function(r){
- if(r.status!=='out'&&r.status!=='returned'){r.status='out';ch=true}
- if(r.returnedAt===undefined){r.returnedAt=null;ch=true}
- if(r.returnedBy==null){r.returnedBy='';ch=true}
- if(r.returnNote==null){r.returnNote='';ch=true}
- if(r.status==='out'&&r.returnedAt){r.returnedAt=null;ch=true}
-});if(ch)lsSet('pda.records.v1',records)})();
+(function(){var ch=false;records.forEach(function(r){if(migrateRec(r))ch=true});if(ch)lsSet('pda.records.v1',records)})();
 var dept=lsGet('pda.dept',"Pick");if(['Pick','Pack','Ship'].indexOf(dept)<0)dept='Pick';
 var rows=[];
 function newRow(){return {name:'',sid:'',pda:'',key:''}}
@@ -467,7 +551,7 @@ $('#deptPills').addEventListener('click',function(e){var b=e.target.closest('but
 $('#langSw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setLang(b.dataset.l)});
 function setLang(l){
  if(l===lang)return;lang=l;lsSet('pda.lang',l);closeDD();
- applyStatic();renderRows();drawBanner();renderReturn();updateSyncUI();if(syOpen)renderSyncModal();if(sy.submitting)setSubmitting(true);if(sy.retBusy)setRet(true);
+ applyStatic();renderRows();drawBanner();updateBadge();renderReturn();updateSyncUI();if(syOpen)renderSyncModal();if(sy.submitting)setSubmitting(true);if(sy.retBusy)setRet(true);
  if(curTab==='records')renderRecords();
  if(curTab==='staff')renderStaff();
  if(imp)renderImport();
@@ -663,7 +747,7 @@ $('#submit').addEventListener('click',function(){
  if(sy.submitting)return;
  var ts=nowStr(),pick=dept==='Pick',dp=dept;
  var recs=ok.map(function(i){var r=rows[i];if(!r.rid)r.rid=genId();
-  return {id:r.rid,pda:String(r.pda).trim(),name:r.name.trim(),staffId:r.sid||'',key:pick?r.key.trim():'',date:date,dept:dp,lead:lead,ts:ts,status:'out',returnedAt:null,returnedAtISO:null,returnedBy:'',returnNote:''}});
+  return {id:r.rid,pda:String(r.pda).trim(),name:r.name.trim(),staffId:r.sid||'',key:pick?r.key.trim():'',date:date,dept:dp,lead:lead,ts:ts,status:'out',returnedAt:null,returnedAtISO:null,returnedBy:'',returnNote:'',keyStatus:(pick&&r.key.trim())?'out':'',keyReturnedAt:null,keyReturnedBy:'',keyReturnNote:''}});
  var keys=pick?ok.filter(function(i){return rows[i].key.trim()}).length:0,nOk=ok.length,nDup=dupRows.length;
  function done(cloud){
   recs.forEach(function(x){records.push(x)});saveRecords();
@@ -691,16 +775,19 @@ $('#rDate').value=today();
 function filteredRecs(){
  var q=norm($('#rQ').value),all=$('#rAll').checked,d=$('#rDate').value;
  return records.filter(function(r){
-  if(!all&&r.date!==d)return false;if(rState.dept&&r.dept!==rState.dept)return false;if(rState.status&&r.status!==rState.status)return false;
-  if(q&&norm(r.name).indexOf(q)<0&&norm(r.pda).indexOf(q)<0&&norm(r.key).indexOf(q)<0&&norm(r.staffId).indexOf(q)<0)return false;return true})
+  if(!all&&r.date!==d)return false;if(rState.dept&&r.dept!==rState.dept)return false;if(rState.status==='out'&&!anyOut(r))return false;if(rState.status==='returned'&&anyOut(r))return false;
+  if(q&&norm(r.name).indexOf(q)<0&&norm(r.pda).indexOf(q)<0&&norm(r.key).indexOf(q)<0&&norm(r.staffId).indexOf(q)<0&&norm(r.keyReturnedBy).indexOf(q)<0&&norm(r.returnedBy).indexOf(q)<0)return false;return true})
   .sort(function(a,b){return a.ts<b.ts?1:a.ts>b.ts?-1:0});
 }
-function stLabel(r){return t(r.status==='returned'?'stRet':'stOut')}
-function stChip(r){return '<span class="chip" style="'+(r.status==='returned'?'background:var(--grl);color:var(--gr)':'background:var(--aml);color:var(--am)')+'">'+esc(stLabel(r))+'</span>'}
+function stLabel(s){return t(s==='returned'?'stRet':'stOut')}
+function stChip(s){if(!s)return '-';return '<span class="chip" style="'+(s==='returned'?'background:var(--grl);color:var(--gr)':'background:var(--aml);color:var(--am)')+'">'+esc(stLabel(s))+'</span>'}
+function retCell(at,by,note){return esc(at||'-')+' · '+esc(by||'-')+(note?' <span class="muted" style="font-size:11px">'+esc(note)+'</span>':'')}
 function tbl(list){
- var H=t('csvHead').slice(0,10);
+ var H=t('histHead'),dis=sy.revBusy?' disabled':'';
  return '<div class="tw"><table><thead><tr>'+H.map(function(h){return '<th>'+esc(h)+'</th>'}).join('')+'<th class="act"></th></tr></thead><tbody>'+
- list.map(function(r){return '<tr><td><b>'+esc(r.pda)+'</b></td><td>'+esc(r.name)+(r.staffId?' <span class="muted" style="font-size:11px">'+esc(r.staffId)+'</span>':'')+'</td><td>'+(r.key?esc(r.key):'-')+'</td><td>'+esc(r.date)+'</td><td><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span></td><td>'+esc(r.lead)+'</td><td>'+esc(r.ts)+'</td><td>'+stChip(r)+'</td><td>'+esc(r.returnedAt||'-')+'</td><td>'+esc(r.returnedBy||'-')+(r.returnNote?' <span class="muted" style="font-size:11px">'+esc(r.returnNote)+'</span>':'')+'</td><td class="act">'+(r.status==='returned'?'<button class="btn sm" data-revert="'+esc(r.id)+'"'+(sy.revBusy?' disabled':'')+'>'+esc(t('revOut'))+'</button> ':'')+(syncUrl?'<button class="btn del sm" disabled title="'+esc(t('delHintCloud'))+'" aria-label="'+esc(t('delHintCloud'))+'">'+esc(t('del'))+'</button>':'<button class="btn del sm" data-del="'+esc(r.id)+'">'+esc(t('del'))+'</button>')+'</td></tr>'}).join('')+'</tbody></table></div>';
+ list.map(function(r){
+  var rv=(r.status==='returned'?'<button class="btn sm" data-revert="'+esc(r.id)+'" data-part="pda"'+dis+'>'+esc(t('revPda'))+'</button> ':'')+(r.key&&r.keyStatus==='returned'?'<button class="btn sm" data-revert="'+esc(r.id)+'" data-part="key"'+dis+'>'+esc(t('revKey'))+'</button> ':'');
+  return '<tr><td><b>'+esc(r.pda)+'</b></td><td>'+esc(r.name)+(r.staffId?' <span class="muted" style="font-size:11px">'+esc(r.staffId)+'</span>':'')+'</td><td>'+esc(r.date)+'</td><td><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span></td><td>'+esc(r.lead)+'</td><td>'+esc(r.ts)+'</td><td>'+stChip(r.status)+'</td><td>'+(r.status==='returned'?retCell(r.returnedAt,r.returnedBy,r.returnNote):'-')+'</td><td>'+(r.key?esc(r.key):'-')+'</td><td>'+(r.key?stChip(r.keyStatus):'-')+'</td><td>'+(r.key&&r.keyStatus==='returned'?retCell(r.keyReturnedAt,r.keyReturnedBy,r.keyReturnNote):'-')+'</td><td class="act">'+rv+(syncUrl?'<button class="btn del sm" disabled title="'+esc(t('delHintCloud'))+'" aria-label="'+esc(t('delHintCloud'))+'">'+esc(t('del'))+'</button>':'<button class="btn del sm" data-del="'+esc(r.id)+'">'+esc(t('del'))+'</button>')+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
 function renderRecords(){
  var l=filteredRecs();$('#rCount').textContent=t('nRecords',l.length);
@@ -719,20 +806,20 @@ $('#rView').addEventListener('click',function(e){var b=e.target.closest('button'
 $('#rOut').addEventListener('click',function(e){
  var rb=e.target.closest('[data-revert]');
  if(rb){
-  if(sy.revBusy||rb.disabled)return;
-  if(!confirm(t('cRevOut')))return;
-  var rid=rb.dataset.revert;
-  var done=function(){var r=records.filter(function(x){return x.id===rid})[0];if(r&&r.status==='returned')revertRec(r);saveRecords();renderRecords();toast(t('revDone'))};
-  if(!syncUrl){done();return}
-  sy.revBusy=true;rb.disabled=true;rb.innerHTML='<span class="spin"></span> '+esc(t('revOut'));
-  cloudWrite({action:'undo_return',ids:[rid]}).then(function(j){sy.revBusy=false;done();if(j&&j.missing){toast(t('retMissing',j.missing),5000);refreshCloud(true)}},function(er){sy.revBusy=false;renderRecords();toast(t('undoFail',errText(er)),7000)});
+  if(sy.revBusy||sy.retBusy||rb.disabled)return;
+  var part=rb.dataset.part==='key'?'key':'pda';
+  if(!confirm(t(part==='key'?'cRevKey':'cRevPda')))return;
+  doUndoItems([{id:rb.dataset.revert,part:part}],function(done){
+   if(done.length){saveRecords();toast(t('revDone'))}
+   renderRecords();
+  });
   return;
  }
  var b=e.target.closest('[data-del]');if(!b||syncUrl)return;
  if(!confirm(t('cDelRec')))return;
  var id=b.dataset.del;records=records.filter(function(r){return r.id!==id});saveRecords();renderRecords();refresh();toast(t('deleted'));
 });
-function rowArr(r){return [r.pda,r.name,r.key||'-',r.date,r.dept,r.lead,r.ts,stLabel(r),r.returnedAt||'',r.returnedBy||'',r.returnNote||'']}
+function rowArr(r){return [r.pda,r.name,r.key||'-',r.date,r.dept,r.lead,r.ts,stLabel(r.status),r.returnedAt||'',r.returnedBy||'',r.returnNote||'',r.key?stLabel(r.keyStatus):'-',r.key&&r.keyStatus==='returned'?(r.keyReturnedAt||''):'',r.key&&r.keyStatus==='returned'?(r.keyReturnedBy||''):'']}
 $('#btnCsv').onclick=function(){
  var l=filteredRecs();if(!l.length){toast(t('noExport'));return}
  var csv=[t('csvHead')].concat(l.map(rowArr)).map(function(a){return a.map(function(c){c=String(c);if(/^[=+\-@]/.test(c)&&c!=='-'&&!/^-?\d+$/.test(c))c="'"+c;return /[",\n\r]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\r\n');
@@ -748,55 +835,84 @@ $('#btnCopy').onclick=function(){
 };
 
 /* ---------- return (closed loop) ---------- */
-var rt={dept:'',sel:{},last:null,vis:[],leadTouched:!!lsGet('pda.retLead','')};
+var rt={dept:'',sel:{},last:null,vis:[],msg:null,leadTouched:!!lsGet('pda.retLead','')};
 $('#tDate').value=today();
 $('#tLead').value=lsGet('pda.retLead','')||lsGet('pda.lead','');
 $('#tLead').addEventListener('input',function(){rt.leadTouched=true;lsSet('pda.retLead',this.value)});
 function saveRecords(){lsSet('pda.records.v1',records);updateBadge();if(curTab==='return')renderReturn()}
-function updateBadge(){var n=records.filter(function(r){return r.status==='out'}).length;var b=$('#retBadge');b.textContent=n;b.classList.toggle('zero',!n)}
-function revertRec(r){r.status='out';r.returnedAt=null;r.returnedAtISO=null;r.returnedBy='';r.returnNote=''}
+function updateBadge(){var p=0,k=0;records.forEach(function(r){if(r.status==='out')p++;if(r.keyStatus==='out')k++});var b=$('#retBadge');b.textContent=p+k;b.classList.toggle('zero',!(p+k));b.title=t('badgeTip',p,k)}
+function recById(id){for(var i=0;i<records.length;i++)if(records[i].id===id)return records[i];return null}
+function setPart(r,part,on,o){
+ if(part==='pda'){
+  if(on){r.status='returned';r.returnedAt=o.ts;r.returnedAtISO=o.iso;r.returnedBy=o.by;r.returnNote=o.note}
+  else{r.status='out';r.returnedAt=null;r.returnedAtISO=null;r.returnedBy='';r.returnNote=''}
+ }else{
+  if(on){r.keyStatus='returned';r.keyReturnedAt=o.ts;r.keyReturnedBy=o.by;r.keyReturnNote=o.note}
+  else{r.keyStatus='out';r.keyReturnedAt=null;r.keyReturnedBy='';r.keyReturnNote=''}
+ }
+}
+function selKey(it){return it.id+'|'+it.part}
+function parseSel(k){var i=k.lastIndexOf('|');return {id:k.slice(0,i),part:k.slice(i+1)}}
+function stagedItems(){return Object.keys(rt.sel).map(parseSel)}
+function countParts(items){var p=0,k=0;items.forEach(function(it){if(it.part==='pda')p++;else k++});return {n:p+k,p:p,k:k}}
+// staged state survives refreshes only while that exact part is still out
+function pruneSel(){Object.keys(rt.sel).forEach(function(k){var it=parseSel(k),r=recById(it.id);if(!r||partState(r,it.part)!=='out')delete rt.sel[k]})}
 function retMatches(){
  var q=norm($('#tQ').value),all=$('#tAll').checked,d=$('#tDate').value;
  return records.filter(function(r){
   if(!all&&r.date!==d)return false;if(rt.dept&&r.dept!==rt.dept)return false;
   if(q&&norm(r.name).indexOf(q)<0&&norm(r.pda).indexOf(q)<0&&norm(r.key).indexOf(q)<0&&norm(r.staffId).indexOf(q)<0)return false;return true});
 }
+function partCell(r,part){
+ var isP=part==='pda',lab=isP?'PDA':'key',num=isP?r.pda:r.key;
+ if(!isP&&!r.key)return '<div class="part none"><span class="muted">-</span></div>';
+ var num_='<span class="pnum"><span class="mlabel">'+lab+'</span><b>'+esc(num)+'</b></span>';
+ if(partState(r,part)==='returned'){
+  var at=isP?r.returnedAt:r.keyReturnedAt,by=isP?r.returnedBy:r.keyReturnedBy,nt=isP?r.returnNote:r.keyReturnNote;
+  return '<div class="part done">'+num_+'<div class="pdone">'+esc(t('partDone',at||'-',by||'-')+(nt?' · '+nt:''))+'</div></div>';
+ }
+ var on=!!rt.sel[selKey({id:r.id,part:part})];
+ return '<label class="part'+(on?' sel':'')+'"><input type="checkbox" class="bigck" data-id="'+esc(r.id)+'" data-part="'+part+'"'+(on?' checked':'')+'>'+num_+'</label>';
+}
 function retRow(r){
- var meta='PDA # <b>'+esc(r.pda)+'</b>'+(r.key?' · key # <b>'+esc(r.key)+'</b>':'')+' · '+esc(r.date);
+ var full=!anyOut(r);
  var nm='<div class="rname">'+esc(r.name)+(r.staffId?'<span class="sid">'+esc(r.staffId)+'</span>':'')+'</div>';
- var chip='<span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span>';
- if(r.status==='returned')
-  return '<div class="rrow done"><span class="sp"></span><div class="rmain">'+nm+'<div class="rmeta">'+meta+'</div><div class="rmeta">'+esc(t('retAtBy',r.returnedAt||'',r.returnedBy||''))+(r.returnNote?' · '+esc(t('retNote',r.returnNote)):'')+'</div></div>'+chip+'<button class="btn sm" data-undo="'+esc(r.id)+'">'+esc(t('undoRet'))+'</button></div>';
- return '<label class="rrow'+(rt.sel[r.id]?' sel':'')+'"><input type="checkbox" class="bigck" data-id="'+esc(r.id)+'"'+(rt.sel[r.id]?' checked':'')+'><div class="rmain">'+nm+'<div class="rmeta">'+meta+'</div></div>'+chip+'</label>';
+ var undo=full?'<div style="margin-top:4px"><button class="btn sm" data-undo="'+esc(r.id)+'">'+esc(t('undoRet'))+'</button></div>':'';
+ return '<div class="rrow2'+(full?' done':'')+'"><div class="c-name">'+nm+undo+'</div><div class="c-meta"><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span> <span class="rmeta">'+esc(r.date)+'</span></div>'+partCell(r,'pda')+partCell(r,'key')+'</div>';
 }
 function updateRetBar(){
- var n=Object.keys(rt.sel).length,v=rt.vis.length,sa=$('#tSelAll');
- $('#tCnt').textContent=t('selN',n);
- sa.checked=v>0&&n===v;sa.indeterminate=n>0&&n<v;sa.disabled=!v;
+ var c=countParts(stagedItems()),v=rt.vis.length;
+ $('#tCnt').textContent=t('selN',c.n,c.p,c.k);
+ ['tSelAll','tSelPda','tSelKey'].forEach(function(id){$('#'+id).disabled=!v});
+ $('#tClr').disabled=!c.n;
 }
+function updateRetWarn(){var el=$('#retWarn');if(!el)return;var show=!!syncUrl&&sy.state==='ok'&&!cloudV2;el.innerHTML=show?'<div class="banner warn">'+esc(t('oldScript'))+'</div>':''}
 function renderReturn(){
- var m=retMatches(),outL=m.filter(function(r){return r.status==='out'}),retL=m.filter(function(r){return r.status==='returned'});
+ pruneSel();
+ var m=retMatches(),outL=m.filter(anyOut),retL=m.filter(function(r){return !anyOut(r)});
  retL.sort(function(a,b){return (a.returnedAt||'')<(b.returnedAt||'')?1:-1});
  outL.sort(function(a,b){return a.ts<b.ts?1:a.ts>b.ts?-1:0});
- var stillOut={};records.forEach(function(r){if(r.status!=='returned')stillOut[r.id]=1});
- Object.keys(rt.sel).forEach(function(k){if(!stillOut[k])delete rt.sel[k]});
- rt.vis=outL.map(function(r){return r.id});
- $('#sumI').textContent=m.length;$('#sumR').textContent=retL.length;$('#sumU').textContent=outL.length;
+ rt.vis=[];outL.forEach(function(r){if(r.status==='out')rt.vis.push({id:r.id,part:'pda'});if(r.keyStatus==='out')rt.vis.push({id:r.id,part:'key'})});
+ var mk=m.filter(function(r){return !!r.key});
+ $('#sumI').textContent=m.length;$('#sumR').textContent=m.filter(function(r){return r.status==='returned'}).length;$('#sumU').textContent=m.filter(function(r){return r.status==='out'}).length;
+ $('#sumKI').textContent=mk.length;$('#sumKR').textContent=mk.filter(function(r){return r.keyStatus==='returned'}).length;$('#sumKU').textContent=mk.filter(function(r){return r.keyStatus==='out'}).length;
  var showRet=$('#tShowRet').checked,list=showRet?outL.concat(retL):outL,h='';
  if(!outL.length&&!(showRet&&retL.length))h='<div class="card muted" style="text-align:center;padding:30px;font-size:16px">'+esc(m.length?t('emptyAll'):t('noRecords'))+'</div>';
  else{
+  var hd='<div class="rhead2"><div>'+esc(t('lBorrower'))+'</div><div>'+esc(t('colDeptDate'))+'</div><div>PDA #</div><div>key #</div></div>';
   var groups=rt.dept?[rt.dept]:['Pick','Pack','Ship'];
   groups.forEach(function(d){
    var g=list.filter(function(r){return r.dept===d});if(!g.length)return;
    if(!rt.dept)h+='<div class="gh"><span class="chip '+d+'">'+d+'</span><span class="muted">'+esc(t('nGroup',g.length))+'</span></div>';
-   h+='<div class="card rlist">'+g.map(retRow).join('')+'</div>';
+   h+='<div class="card rlist">'+hd+g.map(retRow).join('')+'</div>';
   });
  }
  $('#tList').innerHTML=h;
  var bn='';
- if(rt.last){var L=rt.last;bn='<div class="banner ok"><b>'+esc(t('retDone',L.ids.length))+'</b>'+esc(t('retSub',L.lead,L.ts)+(L.note?' · '+t('retNote',L.note):''))+'<br><button class="btn sm" id="tUndo">'+esc(t('undo'))+'</button></div>'}
+ if(rt.msg){var pm=rt.msg.fn();bn+='<div class="banner '+rt.msg.kind+'"><b>'+esc(pm[0])+'</b>'+esc(pm[1])+'</div>'}
+ if(rt.last){var L=rt.last,c=countParts(L.items);bn+='<div class="banner ok"><b>'+esc(t('retDone',c.n,c.p,c.k))+'</b>'+esc(t('retSub',L.lead,L.ts)+(L.note?' · '+t('retNote',L.note):''))+'<br><button class="btn sm" id="tUndo"'+(sy.retBusy?' disabled':'')+'>'+esc(t('undo'))+'</button></div>'}
  $('#retBanner').innerHTML=bn;
- updateRetBar();
+ updateRetWarn();updateBadge();updateRetBar();
 }
 ['tDate','tQ'].forEach(function(id){$('#'+id).addEventListener('input',renderReturn)});
 $('#tAll').addEventListener('change',function(){$('#tDate').disabled=this.checked;renderReturn()});
@@ -804,52 +920,89 @@ $('#tShowRet').addEventListener('change',renderReturn);
 $('#tDept').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;rt.dept=b.dataset.d;$$('#tDept button').forEach(function(x){x.classList.toggle('on',x===b)});renderReturn()});
 $('#tList').addEventListener('change',function(e){
  var c=e.target;if(!c.classList.contains('bigck'))return;
- if(c.checked)rt.sel[c.dataset.id]=1;else delete rt.sel[c.dataset.id];
- c.closest('.rrow').classList.toggle('sel',c.checked);updateRetBar();
+ var k=selKey({id:c.dataset.id,part:c.dataset.part});
+ if(c.checked)rt.sel[k]=1;else delete rt.sel[k];
+ c.closest('.part').classList.toggle('sel',c.checked);updateRetBar();
 });
+function selVis(part){rt.vis.forEach(function(it){if(!part||it.part===part)rt.sel[selKey(it)]=1});renderReturn()}
+$('#tSelAll').addEventListener('click',function(){selVis('')});
+$('#tSelPda').addEventListener('click',function(){selVis('pda')});
+$('#tSelKey').addEventListener('click',function(){selVis('key')});
+$('#tClr').addEventListener('click',function(){rt.sel={};renderReturn()});
+
+// run one POST per parts-group, sequentially; local state changes only inside apply(g) after the cloud confirmed
+function execGroups(action,groups,extra,apply,cb){
+ if(!groups.length){cb([],0);return}
+ if(!syncUrl){groups.forEach(function(g){apply(g)});cb([],0);return}
+ setRet(true);var errs=[],miss=0,p=Promise.resolve();
+ groups.forEach(function(g){p=p.then(function(){
+  var b={action:action,ids:g.ids,parts:g.parts};for(var k in extra)b[k]=extra[k];
+  return cloudWrite(b).then(function(j){if(j&&j.missing)miss+=j.missing;apply(g)},function(e){errs.push({g:g,e:e})});
+ })});
+ function fin(){setRet(false);cb(errs,miss)}
+ p.then(fin,fin);
+}
+function doUndoItems(items,cb){
+ var plan=planGroups(items,records,'undo',!syncUrl||cloudV2),done=[];
+ if(plan.blocked.length)toast(t('oldScript'),8000);
+ function apply(g){g.items.forEach(function(it){var r=recById(it.id);if(r&&partState(r,it.part)==='returned'){setPart(r,it.part,false);done.push(it)}});saveRecords()}
+ execGroups('undo_return',plan.groups,{},apply,function(errs,miss){
+  if(errs.length)toast(t('undoFail',errText(errs[0].e)),7000);
+  else if(miss){toast(t('retMissing',miss),5000);refreshCloud(true)}
+  else if(done.length&&!plan.blocked.length)toast(t('undone',done.length));
+  cb(done,plan.blocked,errs);
+ });
+}
+function returnedParts(r){var o=[];if(r.status==='returned')o.push({id:r.id,part:'pda'});if(r.keyStatus==='returned')o.push({id:r.id,part:'key'});return o}
 $('#tList').addEventListener('click',function(e){
  var b=e.target.closest('[data-undo]');if(!b||sy.retBusy)return;
+ var r=recById(b.dataset.undo);if(!r)return;
  if(!confirm(t('cUndoRow')))return;
- doUndo([b.dataset.undo],function(){saveRecords();toast(t('undone',1))});
-});
-function doUndo(ids,after){
- function go(){var set={},n=0;ids.forEach(function(i){set[i]=1});records.forEach(function(r){if(set[r.id]&&r.status==='returned'){revertRec(r);n++}});after(n)}
- if(!syncUrl||!ids.length){go();return}
- setRet(true);
- cloudWrite({action:'undo_return',ids:ids}).then(function(j){setRet(false);go();if(j.missing){toast(t('retMissing',j.missing),5000);refreshCloud(true)}},function(e){setRet(false);toast(t('undoFail',errText(e)),7000)});
-}
-$('#tSelAll').addEventListener('change',function(){
- rt.sel={};if(this.checked)rt.vis.forEach(function(id){rt.sel[id]=1});renderReturn();
+ doUndoItems(returnedParts(r),function(){saveRecords()});
 });
 $('#retBanner').addEventListener('click',function(e){
  if(e.target.id!=='tUndo'||!rt.last||sy.retBusy)return;
- var ids=rt.last.ids.filter(function(id){return records.some(function(r){return r.id===id&&r.status==='returned'})});
- doUndo(ids,function(n){rt.last=null;saveRecords();toast(t('undone',n))});
+ var items=rt.last.items.filter(function(it){var r=recById(it.id);return r&&partState(r,it.part)==='returned'});
+ doUndoItems(items,function(done){
+  var dk={};done.forEach(function(it){dk[selKey(it)]=1});
+  rt.last.items=rt.last.items.filter(function(it){var r=recById(it.id);return !dk[selKey(it)]&&r&&partState(r,it.part)==='returned'});
+  if(!rt.last.items.length)rt.last=null;
+  saveRecords();
+ });
 });
 $('#tSubmit').addEventListener('click',function(){
  if(sy.retBusy)return;
- var ids=Object.keys(rt.sel);
- if(!ids.length){toast(t('needSel'));return}
+ pruneSel();var items=stagedItems();
+ if(!items.length){toast(t('needSel'));return}
  var lead=$('#tLead').value.trim();
  if(!lead){toast(t('needRetLead'));$('#tLead').focus();return}
- var note=$('#tNote').value.trim(),ts=nowStr(),iso=new Date().toISOString(),tset={};
- records.forEach(function(r){if(rt.sel[r.id]&&r.status==='out')tset[r.id]=1});
- var target=Object.keys(tset);
- function apply(){
-  var done=[];
-  records.forEach(function(r){if(tset[r.id]&&r.status==='out'){r.status='returned';r.returnedAt=ts;r.returnedAtISO=iso;r.returnedBy=lead;r.returnNote=note;done.push(r.id)}});
-  rt.sel={};rt.last={ids:done,lead:lead,ts:ts,note:note};$('#tNote').value='';
-  lsSet('pda.retLead',lead);rt.leadTouched=true;
-  saveRecords();return done.length;
+ var note=$('#tNote').value.trim(),ts=nowStr(),iso=new Date().toISOString(),o={ts:ts,iso:iso,by:lead,note:note};
+ rt.msg=null;
+ var plan=planGroups(items,records,'return',!syncUrl||cloudV2),done=[];
+ lsSet('pda.retLead',lead);rt.leadTouched=true;
+ function apply(g){
+  g.items.forEach(function(it){var r=recById(it.id);if(r&&partState(r,it.part)==='out'){setPart(r,it.part,true,o);done.push(it)}delete rt.sel[selKey(it)]});
+  saveRecords();
  }
- if(!syncUrl||!target.length){toast(t('retDone',apply()));return}
- setRet(true);
- cloudWrite({action:'return',ids:target,returned_at:ts,returned_by:lead}).then(function(j){
-  setRet(false);var n=apply();
-  if(j.missing){toast(t('retMissing',j.missing),5000);refreshCloud(true)}else toast(t('retDone',n));
- },function(e){setRet(false);toast(t('retFail',errText(e)),7000)});
+ execGroups('return',plan.groups,{returned_at:ts,returned_by:lead},apply,function(errs,miss){
+  var nb=plan.blocked.length,nf=0;errs.forEach(function(x){nf+=x.g.items.length});
+  if(done.length){rt.last={items:done,lead:lead,ts:ts,note:note}}
+  if(!Object.keys(rt.sel).length)$('#tNote').value='';
+  if(errs.length||nb){
+   var ms=errs.map(function(x){return errText(x.e)}).filter(function(v,i,a){return a.indexOf(v)===i}).join('; '),nd=done.length;
+   rt.msg={kind:errs.length?'err':'warn',fn:function(){
+    var body=[];
+    if(errs.length)body.push(t('retPartFailB',nf,ms,nd));
+    if(nb)body.push(t('retBlockedB',nb));
+    return [errs.length?t('retPartFailT'):t('oldScriptT'),body.join(' ')]}};
+   if(nb)toast(t('oldScript'),8000);
+   else toast(t('retFail',ms),7000);
+  }else if(miss){toast(t('retMissing',miss),5000);refreshCloud(true)}
+  else{var c=countParts(done);toast(t('retDone',c.n,c.p,c.k))}
+  saveRecords();
+ });
 });
-function setRet(on){sy.retBusy=on;var b=$('#tSubmit');b.disabled=on;b.innerHTML=on?'<span class="spin"></span> '+esc(t('submitting')):esc(t('submitRet'));var u=$('#tUndo');if(u)u.disabled=on}
+function setRet(on){sy.retBusy=on;sy.revBusy=on;var b=$('#tSubmit');b.disabled=on;b.innerHTML=on?'<span class="spin"></span> '+esc(t('submitting')):esc(t('submitRet'));var u=$('#tUndo');if(u)u.disabled=on;if(curTab==='records')renderRecords()}
 function setSubmitting(on){sy.submitting=on;var b=$('#submit');b.disabled=on;b.innerHTML=on?'<span class="spin"></span> '+esc(t('submitting')):esc(t('submitAll'))}
 
 /* ---------- cloud sync (Google Sheets via Apps Script) ---------- */
@@ -865,6 +1018,7 @@ function savedSyncUrl(){
  return DEFAULT_SYNC_URL;
 }
 var syncUrl=savedSyncUrl();
+var cloudV2=false;
 var sy={state:'',loading:false,last:'',lastMs:0,err:'',p:null,ver:0,writing:0,submitting:false,retBusy:false,revBusy:false,badLink:false};
 var syOpen=false,syDraft='',syMsg=null;
 // auto-connect via ?sync=<url>
@@ -878,13 +1032,6 @@ var syOpen=false,syDraft='',syMsg=null;
  }catch(e){}
 })();
 function genId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-// app record <-> sheet row
-function toRow(r){return {record_id:r.id,date:r.date,department:r.dept,staff_name:r.name,staff_id:r.staffId||'',pda_number:String(r.pda),key_number:r.key||'',issued_by:r.lead,issued_at:r.ts,status:r.status==='returned'?'returned':'out',returned_at:r.status==='returned'?(r.returnedAt||''):'',returned_by:r.status==='returned'?(r.returnedBy||''):''}}
-function fromRow(o){
- if(!o||!o.record_id)return null;var ret=o.status==='returned',d=String(o.date||'');
- if(/^\d{4}-\d{2}-\d{2}./.test(d))d=d.slice(0,10);
- return {id:String(o.record_id),pda:String(o.pda_number||''),name:String(o.staff_name||''),staffId:String(o.staff_id||''),key:String(o.key_number||''),date:d,dept:String(o.department||''),lead:String(o.issued_by||''),ts:String(o.issued_at||''),status:ret?'returned':'out',returnedAt:ret?String(o.returned_at||''):null,returnedAtISO:null,returnedBy:ret?String(o.returned_by||''):'',returnNote:''};
-}
 function cloudErr(m){var e=new Error(m);e.cloud=true;return e}
 function errText(e){if(e&&e.cloud)return e.message;if(e&&e.name==='AbortError')return t('timeoutErr');return t('netErr')}
 function apiFetch(url,init){
@@ -911,7 +1058,7 @@ function cloudWrite(body){
 function applyCloud(list){
  var old={},cloud=[],ids={};records.forEach(function(r){old[r.id]=r});
  list.forEach(function(o){var r=fromRow(o);if(!r)return;ids[r.id]=1;
-  var p=old[r.id];if(p&&p.returnNote&&r.status==='returned')r.returnNote=p.returnNote;cloud.push(r)});
+  var p=old[r.id];if(p&&p.returnNote&&r.status==='returned')r.returnNote=p.returnNote;if(p&&p.keyReturnNote&&r.keyStatus==='returned')r.keyReturnNote=p.keyReturnNote;cloud.push(r)});
  // one-time safety copy of records that only existed locally before the cache was replaced
  if(records.some(function(r){return !ids[r.id]})&&lsGet('pda.records.prelink',null)===null)lsSet('pda.records.prelink',records);
  records=cloud;saveRecords();
@@ -930,6 +1077,7 @@ function refreshCloud(silent,noPush){
  p=apiGet(url,'list').then(function(j){
   if(sy.p===p){sy.p=null;sy.loading=false}
   if(url!==syncUrl)return;
+  cloudV2=(j.v>=2);
   if(sy.writing){updateSyncUI();setTimeout(function(){refreshCloud(true)},1500);return}
   if(v!==sy.ver){updateSyncUI();return refreshCloud(true,true)} // a write finished while loading: data may be stale
   applyCloud(j.records||[]);applyCloudStaff(j.staff);setSync('ok');
@@ -951,6 +1099,7 @@ function updateSyncUI(){
  $$('.syncInfo').forEach(function(e){e.textContent=info});
  $('#delHint').textContent=t(c?'delHintCloud':'delHint');
  if(typeof updateStaffUI==='function')updateStaffUI();
+ if(typeof updateRetWarn==='function')updateRetWarn();
 }
 $('#syncPill').addEventListener('click',openSync);
 $('#syncRefresh').addEventListener('click',function(){refreshCloud(false)});
@@ -991,20 +1140,20 @@ $('#mdSync').addEventListener('click',function(e){
   var u=syInput();syDraft=u;
   if(!validSyncUrl(u)){setSyMsg('err',function(){return t('badUrl')});return}
   var btn=e.target;btn.disabled=true;setSyMsg('',function(){return t('testing')});
-  apiGet(u,'ping').then(function(j){btn.disabled=false;setSyMsg('ok',function(){return t('testOk',j.sheetName||'',j.count==null?'?':j.count)})},
+  apiGet(u,'ping').then(function(j){btn.disabled=false;if(u===syncUrl)cloudV2=(j.v>=2);setSyMsg('ok',function(){return t('testOk',j.sheetName||'',j.count==null?'?':j.count)})},
    function(er){btn.disabled=false;var m=errText(er);setSyMsg('err',function(){return t('testFail',m)})});
  }
  else if(id==='sySave'){
   var v=syInput();syDraft=v;
   if(!validSyncUrl(v)){setSyMsg('err',function(){return t('badUrl')});return}
-  if(v!==syncUrl){staffSrcCloud=false;setPending(false);syncUrl=v;lsSet(SYNC_KEY,v);lsSet(OFF_KEY,false);sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false}
+  if(v!==syncUrl){staffSrcCloud=false;setPending(false);syncUrl=v;lsSet(SYNC_KEY,v);lsSet(OFF_KEY,false);sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false;cloudV2=false}
   closeSync();updateSyncUI();renderRecords();toast(t('saved'));refreshCloud(false);
  }
  else if(id==='syDisc'){
   if(!confirm(t('cDisc')))return;
   try{localStorage.removeItem(SYNC_KEY)}catch(er){}
   lsSet(OFF_KEY,true);
-  syncUrl='';staffSrcCloud=false;setPending(false);syDraft='';sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false;
+  syncUrl='';staffSrcCloud=false;setPending(false);syDraft='';sy.state='';sy.last='';sy.err='';sy.p=null;sy.loading=false;cloudV2=false;
   closeSync();updateSyncUI();renderRecords();renderReturn();refresh();toast(t('discDone'));
  }
  else if(id==='syShare'){

@@ -22,6 +22,11 @@ Optional: records can be synced live across phones and computers through a free 
 The staff list syncs too: with sync connected, uploading / adding / deleting staff writes to the sheet's Staff tab, and every Lead who opens the share link pulls it automatically — so real staff names live only in your own Google Sheet, never in this public repo.
 连接同步后，上传 / 添加 / 删除人员会写入 Google Sheet 的 Staff 标签页，所有打开分享链接的 Lead 会自动拉取最新名单——真实员工名单只保存在你自己的 Google Sheet 里，不会出现在这个公开仓库。
 
+## Return PDA and key separately / PDA 与钥匙可分开归还
+
+PDA # and the optional key # (Pick) are registered together, but returned independently: in the Return tab each outstanding PDA and each outstanding key has its own checkbox — tick any mix, then submit once. History shows PDA and key status / return time / returned-by separately and can revert each one on its own. Requires the Apps Script API v2 (the sync pill warns if the cloud script is outdated; new Records columns key_status, key_returned_at, key_returned_by are appended automatically).
+PDA # 与可选的 key #（Pick）一起登记，但可以分开归还：在「回收闭环」里每个未还的 PDA 和每把未还的钥匙都有自己的勾选框，任意组合勾选后一次提交。历史留痕分别显示 PDA 与钥匙的状态 / 回收时间 / 回收人，并可单独撤回。需要 Apps Script API v2（云端脚本过旧时会提示）。
+
 ## Files
 
 - `index.html` — the whole app (no build step).
