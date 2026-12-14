@@ -27,6 +27,11 @@ The staff list syncs too: with sync connected, uploading / adding / deleting sta
 PDA # and the optional key # (Pick) are registered together, but returned independently: in the Return tab each outstanding PDA and each outstanding key has its own checkbox — tick any mix, then submit once. History shows PDA and key status / return time / returned-by separately and can revert each one on its own. Requires the Apps Script API v2 (the sync pill warns if the cloud script is outdated; new Records columns key_status, key_returned_at, key_returned_by are appended automatically).
 PDA # 与可选的 key #（Pick）一起登记，但可以分开归还：在「回收闭环」里每个未还的 PDA 和每把未还的钥匙都有自己的勾选框，任意组合勾选后一次提交。历史留痕分别显示 PDA 与钥匙的状态 / 回收时间 / 回收人，并可单独撤回。需要 Apps Script API v2（云端脚本过旧时会提示）。
 
+## History sorting, status filter, Pack table # / 历史排序、状态筛选、打包桌号
+
+History: click the PDA #, Borrower, date or Pack table # headers to sort ascending / descending (numeric-aware); the status filter covers any-out, all-returned, PDA out/returned and key out/returned. Pack rows have an optional Pack table # (stored in the Records column pack_table, needs Apps Script API v3; with an older script it is kept on the device only).
+历史留痕：点击 PDA #、领取人、日期、打包桌号表头可升序 / 降序（数字感知）；状态筛选支持任一未还、全部已还、PDA 未还 / 已还、钥匙未还 / 已还。Pack 行可选填打包桌号（保存在 Records 的 pack_table 列，需 Apps Script API v3；旧脚本下只保存在本机）。
+
 ## Files
 
 - `index.html` — the whole app (no build step).
