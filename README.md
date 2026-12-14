@@ -1,4 +1,4 @@
-# PDA Checkout & Return / PDA 领用与回收
+# Equipment & Station Log / 设备与工位登记
 
 **Live site / 在线地址:** https://zequnjd-hub.github.io/pda-checkout/
 
