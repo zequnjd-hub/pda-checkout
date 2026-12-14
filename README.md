@@ -50,7 +50,7 @@ For Pack, each row needs a name plus at least one of Pack table # or PDA #. A Pa
 ## 从 OBP 更新名单 / Update roster from OBP (backend v4)
 
 - 员工页新增按钮「从 OBP 更新名单」：后台 Apps Script 只读拉取 OBP 在职员工（active 且未离职，默认排除 JDL 岗位），替换 Staff 表，所有设备自动同步。
-- Staff tab has an "Update roster from OBP" button. The Apps Script backend (action \`refresh_staff_from_obp\`, API v4) reads the active roster from OBP (read-only), replaces the Staff sheet, and every device picks it up on the next sync.
+- Staff tab has an "Update roster from OBP" button. The Apps Script backend (action `refresh_staff_from_obp`, API v4) reads the active roster from OBP (read-only), replaces the Staff sheet, and every device picks it up on the next sync.
 - Safety: an empty result, an error, or a list under 30% of the current size never changes the Staff sheet. Password/work-account columns are never read.
-- Optional Script Properties: \`OBP_EMAIL\`, \`OBP_PASSWORD\` (sign in instead of the public key), \`OBP_EXCLUDE_POSITIONS\` (default \`JDL\`), \`OBP_SUPABASE_URL\`, \`OBP_ANON_KEY\`. Credentials live only in Script Properties, never in this repo.
+- Optional Script Properties: `OBP_EMAIL`, `OBP_PASSWORD` (sign in instead of the public key), `OBP_EXCLUDE_POSITIONS` (default `JDL`), `OBP_SUPABASE_URL`, `OBP_ANON_KEY`. Credentials live only in Script Properties, never in this repo.
 - The button is disabled until the backend is redeployed as v4 (Deploy → Manage deployments → Edit → New version).
