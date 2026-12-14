@@ -74,6 +74,9 @@ input:focus,textarea:focus,select:focus{border-color:var(--pr);box-shadow:0 0 0 
 .seg{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;border-right:1px solid var(--bd)}
 .seg button:last-child{border:0}.seg button.on{background:var(--prl);color:var(--pr)}
+.chip.day{background:#fff4d6;color:#a16207}.chip.night{background:#e0e7ff;color:#3730a3}
+.filters.wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.filters.wrap>.grow{flex:1 1 200px;min-width:160px}
+.shhint{margin-top:8px}
 .tw{overflow-x:auto}
 .tw td.act,.tw th.act{white-space:nowrap}
 th .sh{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;border-radius:4px}
@@ -174,6 +177,7 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
  .row input{min-height:46px;font-size:16px}
  .rows{padding:0 8px}
  .filters{grid-template-columns:1fr}
+ .filters.wrap>div{flex:1 1 100%}
  .scard{grid-template-columns:1fr}
  .sticky .sub{display:none}.sticky .btn.pri{flex:1}
  .retbar input{width:100%;flex:1 1 140px}.retbar .btn.pri{flex:1 1 100%}
@@ -238,10 +242,11 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
  <div id="retWarn"></div>
  <div class="syncInfo" style="margin:0 2px 8px"></div>
  <div class="bigpills" id="tDept"><button data-d="" class="on" data-i18n="all"></button><button data-d="Pick">Pick</button><button data-d="Pack">Pack</button><button data-d="Ship">Ship</button></div>
- <div class="card"><div class="filters" style="grid-template-columns:auto 1fr">
-  <div><span class="lbl" data-i18n="lDate"></span><div class="fg"><input type="date" id="tDate" style="width:160px"><label style="white-space:nowrap"><input type="checkbox" id="tAll"> <span data-i18n="allDates"></span></label></div></div>
-  <div><span class="lbl" data-i18n="searchLbl"></span><input type="search" id="tQ" data-i18n-ph="phSearch"></div>
- </div></div>
+ <div class="card"><div class="filters wrap">
+  <div><span class="lbl" data-i18n="lDate" data-i18n-title="shiftHint"></span><div class="fg"><input type="date" id="tDate" style="width:160px"><label style="white-space:nowrap"><input type="checkbox" id="tAll"> <span data-i18n="allDates"></span></label></div></div>
+  <div><span class="lbl" data-i18n="shLbl"></span><div class="seg" id="tShift"><button data-s="" class="on" data-i18n="all"></button><button data-s="day" data-i18n="shDay"></button><button data-s="night" data-i18n="shNight"></button></div></div>
+  <div class="grow"><span class="lbl" data-i18n="searchLbl"></span><input type="search" id="tQ" data-i18n-ph="phSearch"></div>
+ </div><div class="hint shhint" data-i18n="shiftHint"></div></div>
  <div class="sumcap" data-i18n="sumPda"></div>
  <div class="sumbar"><div><b id="sumI">0</b><span data-i18n="sumIssued"></span></div><div class="r"><b id="sumR">0</b><span data-i18n="sumRet"></span></div><div class="u"><b id="sumU">0</b><span data-i18n="sumOut"></span></div></div>
  <div class="sumcap" data-i18n="sumKey"></div>
@@ -254,12 +259,13 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
 </section>
 <!-- RECORDS -->
 <section id="tab-records" class="hide">
- <div class="card"><div class="filters">
-  <div><span class="lbl" data-i18n="lDate"></span><div class="fg"><input type="date" id="rDate" style="width:160px"><label style="white-space:nowrap"><input type="checkbox" id="rAll"> <span data-i18n="allDates"></span></label></div></div>
+ <div class="card"><div class="filters wrap">
+  <div><span class="lbl" data-i18n="lDate" data-i18n-title="shiftHint"></span><div class="fg"><input type="date" id="rDate" style="width:160px"><label style="white-space:nowrap"><input type="checkbox" id="rAll"> <span data-i18n="allDates"></span></label></div></div>
+  <div><span class="lbl" data-i18n="shLbl"></span><div class="seg" id="rShift"><button data-s="" class="on" data-i18n="all"></button><button data-s="day" data-i18n="shDay"></button><button data-s="night" data-i18n="shNight"></button></div></div>
   <div><span class="lbl" data-i18n="lDept"></span><div class="seg" id="rDept"><button data-d="" class="on" data-i18n="all"></button><button data-d="Pick">Pick</button><button data-d="Pack">Pack</button><button data-d="Ship">Ship</button></div></div>
   <div><label class="lbl" for="rStatus" data-i18n="stLbl"></label><select id="rStatus"><option value="" data-i18n="fAll"></option><option value="any" data-i18n="fAny"></option><option value="allret" data-i18n="fAllRet"></option><option value="pdaout" data-i18n="fPdaOut"></option><option value="pdaret" data-i18n="fPdaRet"></option><option value="keyout" data-i18n="fKeyOut"></option><option value="keyret" data-i18n="fKeyRet"></option></select></div>
-  <div><span class="lbl" data-i18n="searchLbl"></span><input type="search" id="rQ" data-i18n-ph="phSearch"></div>
- </div></div>
+  <div class="grow"><span class="lbl" data-i18n="searchLbl"></span><input type="search" id="rQ" data-i18n-ph="phSearch"></div>
+ </div><div class="hint shhint" data-i18n="shiftHint"></div></div>
  <div class="bar">
   <div class="seg" id="rView"><button data-v="group" class="on" data-i18n="viewGroup"></button><button data-v="list" data-i18n="viewList"></button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="muted" id="rCount" style="align-self:center"></span><button class="btn" id="btnCsv" data-i18n="exportCsv"></button><button class="btn pri" id="btnCopy" data-i18n="copy"></button></div>
@@ -357,7 +363,7 @@ function natCmp(a,b){
  if(A.length!==B.length)return A.length<B.length?-1:1;
  return a<b?-1:a>b?1:0;
 }
-// History sort. key: pda | name | date | ts | pack ; dir: asc | desc. Blank PDA/name/pack values always sort last.
+// History sort. key: pda | name | date | shift | ts | pack ; dir: asc | desc. Blank PDA/name/pack values always sort last.
 function sortRecs(list,key,dir){
  var m=dir==='asc'?1:-1;
  function val(r){return key==='pda'?r.pda:key==='name'?r.name:key==='pack'?r.packTable:''}
@@ -369,6 +375,7 @@ function sortRecs(list,key,dir){
    if(!va&&!vb)return tie(a,b);if(!va)return 1;if(!vb)return -1;
    c=key==='name'?va.localeCompare(vb,undefined,{numeric:true,sensitivity:'base'}):natCmp(va,vb);
   }else if(key==='date'){c=a.date<b.date?-1:a.date>b.date?1:(a.ts<b.ts?-1:a.ts>b.ts?1:0)}
+  else if(key==='shift'){var sa=shiftOf(a),sb=shiftOf(b);c=sa===sb?(a.ts<b.ts?-1:a.ts>b.ts?1:0):(sa==='day'?-1:1)}
   else{c=a.ts<b.ts?-1:a.ts>b.ts?1:0}
   return c?c*m:tie(a,b);
  });
@@ -421,12 +428,38 @@ function planGroups(items,recs,mode,v2){
  });
  return {groups:['pda','key','pda+key'].map(function(k){return G[k]}).filter(Boolean),blocked:blocked};
 }
+// ---- Shift helpers (frontend-only, derived from issued time ts 'YYYY-MM-DD HH:mm:ss'; no sheet column) ----
+// Day = 06:00-17:59, Night = 18:00-05:59 next morning. A night shift belongs to the date it STARTED
+// (02:00 on 12-14 => night shift of 12-13). Unparseable/missing ts => fall back to r.date, treated as day.
+// DATE SEMANTICS: filtering by date D means "shiftDate === D" (operational day 06:00 D .. 05:59 D+1), for shift All too.
+function prevDate(y,m,d){var x=new Date(Date.UTC(y,m-1,d-1));return x.getUTCFullYear()+'-'+String(x.getUTCMonth()+1).padStart(2,'0')+'-'+String(x.getUTCDate()).padStart(2,'0')}
+function shiftInfo(r){
+ var ts=r&&r.ts!=null?String(r.ts):'',m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(ts.trim());
+ if(m){var y=+m[1],mo=+m[2],d=+m[3],h=+m[4],mi=+m[5];
+  if(mo>=1&&mo<=12&&d>=1&&d<=31&&h<=23&&mi<=59){
+   var cal=m[1]+'-'+m[2]+'-'+m[3];
+   if(h>=18)return {shift:'night',date:cal};
+   if(h<6)return {shift:'night',date:prevDate(y,mo,d)};
+   return {shift:'day',date:cal};
+  }}
+ var fd=r&&r.date!=null?String(r.date).trim():'';
+ return {shift:'day',date:/^\d{4}-\d{2}-\d{2}/.test(fd)?fd.slice(0,10):fd};
+}
+function shiftOf(r){return shiftInfo(r).shift}
+function shiftDateOf(r){return shiftInfo(r).date}
+// date + shift filter used by History and Return. sf: ''=all | 'day' | 'night'
+function shiftScope(r,all,d,sf){
+ var i=shiftInfo(r);
+ if(!all&&i.date!==d)return false;
+ return !sf||i.shift===sf;
+}
 /*PURE_END*/
 
 /* ---------- i18n ---------- */
 var I={
 zh:{
 
+ shLbl:'班次',shDay:'早班',shNight:'夜班',shiftHint:'日期按班次开始日计算：夜班跨到次日凌晨仍算开始那天',
  lPackT:'打包桌号 (选填)',ptChip:'桌 {0}',dPtBatch:'本批打包桌号重复',dPtDay:'该日桌号已被使用：PDA #{0}（{1}）',
  ptV3Warn:'云端脚本需更新到 v3 才能把打包桌号保存到 Google Sheet（目前桌号只保存在本机）',
  fAll:'全部',fAny:'任一未还',fAllRet:'全部已还',fPdaOut:'PDA未还',fPdaRet:'PDA已还',fKeyOut:'钥匙未还',fKeyRet:'钥匙已还',sortHint:'点击排序',
@@ -462,8 +495,8 @@ zh:{
  okT:'✅ 已成功提交 {0} 组',okDate:'日期 {0}',okDept:'部门 {0}',okLead:'发放人 {0}',okKeys:'含 key # {0} 条',okDup:'其中 {0} 组为确认后的重复',okEnd:'批次已重置，可开始下一班。',
  cClear:'清空本批所有已填内容？',cDelRec:'确认删除这条记录？\n（正式版将对 Lead 锁定删除权限，当前版本可删）',deleted:'已删除',
  noExport:'没有可导出的记录',exported:'已导出 {0} 条',noCopy:'没有可复制的记录',copied:'已复制 {0} 条，可直接粘贴到 Lark / Google Sheets',copyFail:'复制失败，请使用导出 CSV',
- csvHead:['PDA #','领取人','key #','日期','部门','发放人','提交时间','状态','回收时间','回收人','备注','key 状态','key 回收时间','key 回收人','打包桌号'],
- histHead:['PDA #','领取人','日期','部门','打包桌号','发放人','提交时间','PDA 状态','PDA 回收时间/人','key #','key 状态','key 回收时间/人'],
+ csvHead:['PDA #','领取人','key #','日期','部门','发放人','提交时间','状态','回收时间','回收人','备注','key 状态','key 回收时间','key 回收人','打包桌号','班次'],
+ histHead:['PDA #','领取人','日期','部门','班次','打包桌号','发放人','提交时间','PDA 状态','PDA 回收时间/人','key #','key 状态','key 回收时间/人'],
  storeFail:'⚠ 本地存储失败（可能是隐私模式）',
  cDelStaff:'从名单中删除 {0}？',cReset:'恢复为内置的默认名单（{0} 人）？当前名单修改将丢失。',resetDone:'已恢复默认名单',
  needName:'请输入姓名',exists:'已存在，未重复添加',added:'已添加 {0}',
@@ -492,6 +525,7 @@ zh:{
 },
 en:{
 
+ shLbl:'Shift',shDay:'Day',shNight:'Night',shiftHint:'Date = shift start date: a night shift running past midnight belongs to the day it started',
  lPackT:'Pack table # (Optional)',ptChip:'Table {0}',dPtBatch:'Duplicate pack table # in this batch',dPtDay:'Table already in use that day: PDA #{0} ({1})',
  ptV3Warn:'Cloud script needs v3 to save pack table # to Google Sheets (currently kept on this device only)',
  fAll:'All',fAny:'Any out',fAllRet:'All returned',fPdaOut:'PDA out',fPdaRet:'PDA returned',fKeyOut:'Key out',fKeyRet:'Key returned',sortHint:'Click to sort',
@@ -527,8 +561,8 @@ en:{
  okT:'✅ Submitted {0} record(s)',okDate:'Date {0}',okDept:'Department {0}',okLead:'Lead {0}',okKeys:'{0} with key #',okDup:'{0} confirmed duplicate(s)',okEnd:'Batch reset — ready for the next shift.',
  cClear:'Clear everything entered in this batch?',cDelRec:'Delete this record?\n(In production, deletion will be locked for Leads)',deleted:'Deleted',
  noExport:'No records to export',exported:'Exported {0} record(s)',noCopy:'No records to copy',copied:'Copied {0} record(s) — paste straight into Lark / Google Sheets',copyFail:'Copy failed — please use Export CSV',
- csvHead:['PDA #','Borrower','Key #','Date','Department','Lead','Submitted At','Status','Returned At','Returned By','Note','Key Status','Key Returned At','Key Returned By','Pack table #'],
- histHead:['PDA #','Borrower','Date','Dept','Pack table #','Lead','Submitted At','PDA Status','PDA Returned At / By','Key #','Key Status','Key Returned At / By'],
+ csvHead:['PDA #','Borrower','Key #','Date','Department','Lead','Submitted At','Status','Returned At','Returned By','Note','Key Status','Key Returned At','Key Returned By','Pack table #','Shift'],
+ histHead:['PDA #','Borrower','Date','Dept','Shift','Pack table #','Lead','Submitted At','PDA Status','PDA Returned At / By','Key #','Key Status','Key Returned At / By'],
  storeFail:'⚠ Local storage failed (private mode?)',
  cDelStaff:'Remove {0} from the staff list?',cReset:'Reset to the built-in default list ({0} people)? Your changes will be lost.',resetDone:'Default staff list restored',
  needName:'Please enter a name',exists:'Already exists — not added again',added:'Added {0}',
@@ -562,6 +596,7 @@ function applyStatic(){
  document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=t('title');
  $$('[data-i18n]').forEach(function(e){e.textContent=t(e.dataset.i18n)});
  $$('[data-i18n-ph]').forEach(function(e){e.placeholder=t(e.dataset.i18nPh)});
+ $$('[data-i18n-title]').forEach(function(e){e.title=t(e.dataset.i18nTitle)});
  $$('#langSw button').forEach(function(b){b.classList.toggle('on',b.dataset.l===lang)});
 }
 
@@ -585,6 +620,7 @@ function showTab(tb){
  ['issue','return','records','staff'].forEach(function(x){$('#tab-'+x).classList.toggle('hide',x!==tb)});
  $('#stickyBar').classList.toggle('hide',tb!=='issue');
  $('#retBar').classList.toggle('hide',tb!=='return');
+ if(tb==='return'||tb==='records')applyShiftDefaults();
  if(tb==='return'){if(!rt.leadTouched)$('#tLead').value=lsGet('pda.lead','');renderReturn()}
  closeDD();
  if(tb==='records')renderRecords();
@@ -843,16 +879,18 @@ $('#add10').onclick=function(){for(var k=0;k<10;k++){rows.push(newRow());appendR
 $('#clearRows').onclick=function(){if(rows.some(touched)&&!confirm(t('cClear')))return;rows=[];ensureRows(10);renderRows()};
 
 /* ---------- records ---------- */
-var rState={dept:'',view:'group'};
+var rState={dept:'',view:'group',shift:'',dateTouched:false}; // History defaults to ALL shifts on the current shift date; user choices are kept
 var rSort={key:'ts',dir:'desc'}; // survives renderRecords / auto-refresh / tab + language switches
-var SORT_COLS=['pda','name','date','','pack','','ts','','','','',''];
-$('#rDate').value=today();
+var SORT_COLS=['pda','name','date','','shift','pack','','ts','','','','',''];
+
 function filteredRecs(){
  var q=norm($('#rQ').value),all=$('#rAll').checked,d=$('#rDate').value,sf=$('#rStatus').value;
  return sortRecs(records.filter(function(r){
-  if(!all&&r.date!==d)return false;if(rState.dept&&r.dept!==rState.dept)return false;if(!statusMatch(r,sf))return false;
+  if(!shiftScope(r,all,d,rState.shift))return false;if(rState.dept&&r.dept!==rState.dept)return false;if(!statusMatch(r,sf))return false;
   if(q&&norm(r.name).indexOf(q)<0&&norm(r.packTable).indexOf(q)<0&&norm(r.pda).indexOf(q)<0&&norm(r.key).indexOf(q)<0&&norm(r.staffId).indexOf(q)<0&&norm(r.keyReturnedBy).indexOf(q)<0&&norm(r.returnedBy).indexOf(q)<0)return false;return true}),rSort.key,rSort.dir);
 }
+function shLabel(r){return t(shiftOf(r)==='night'?'shNight':'shDay')}
+function shChip(r){return '<span class="chip '+shiftOf(r)+'">'+esc(shLabel(r))+'</span>'}
 function stLabel(s){return t(s==='returned'?'stRet':'stOut')}
 function stChip(s){if(!s)return '-';return '<span class="chip" style="'+(s==='returned'?'background:var(--grl);color:var(--gr)':'background:var(--aml);color:var(--am)')+'">'+esc(stLabel(s))+'</span>'}
 function retCell(at,by,note){return esc(at||'-')+' · '+esc(by||'-')+(note?' <span class="muted" style="font-size:11px">'+esc(note)+'</span>':'')}
@@ -864,7 +902,7 @@ function tbl(list){
   return '<th aria-sort="'+(on?(asc?'ascending':'descending'):'none')+'"><button type="button" class="sh'+(on?' on':'')+'" data-sort="'+k+'" title="'+esc(t('sortHint'))+'">'+esc(h)+'<span class="ar" aria-hidden="true">'+(on?(asc?'▲':'▼'):'↕')+'</span></button></th>'}).join('')+'<th class="act"></th></tr></thead><tbody>'+
  list.map(function(r){
   var rv=(r.status==='returned'?'<button class="btn sm" data-revert="'+esc(r.id)+'" data-part="pda"'+dis+'>'+esc(t('revPda'))+'</button> ':'')+(r.key&&r.keyStatus==='returned'?'<button class="btn sm" data-revert="'+esc(r.id)+'" data-part="key"'+dis+'>'+esc(t('revKey'))+'</button> ':'');
-  return '<tr><td><b>'+esc(r.pda)+'</b></td><td>'+esc(r.name)+(r.staffId?' <span class="muted" style="font-size:11px">'+esc(r.staffId)+'</span>':'')+'</td><td>'+esc(r.date)+'</td><td><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span></td><td>'+(r.packTable?esc(r.packTable):'-')+'</td><td>'+esc(r.lead)+'</td><td>'+esc(r.ts)+'</td><td>'+stChip(r.status)+'</td><td>'+(r.status==='returned'?retCell(r.returnedAt,r.returnedBy,r.returnNote):'-')+'</td><td>'+(r.key?esc(r.key):'-')+'</td><td>'+(r.key?stChip(r.keyStatus):'-')+'</td><td>'+(r.key&&r.keyStatus==='returned'?retCell(r.keyReturnedAt,r.keyReturnedBy,r.keyReturnNote):'-')+'</td><td class="act">'+rv+(syncUrl?'<button class="btn del sm" disabled title="'+esc(t('delHintCloud'))+'" aria-label="'+esc(t('delHintCloud'))+'">'+esc(t('del'))+'</button>':'<button class="btn del sm" data-del="'+esc(r.id)+'">'+esc(t('del'))+'</button>')+'</td></tr>'}).join('')+'</tbody></table></div>';
+  return '<tr><td><b>'+esc(r.pda)+'</b></td><td>'+esc(r.name)+(r.staffId?' <span class="muted" style="font-size:11px">'+esc(r.staffId)+'</span>':'')+'</td><td>'+esc(r.date)+'</td><td><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span></td><td>'+shChip(r)+'</td><td>'+(r.packTable?esc(r.packTable):'-')+'</td><td>'+esc(r.lead)+'</td><td>'+esc(r.ts)+'</td><td>'+stChip(r.status)+'</td><td>'+(r.status==='returned'?retCell(r.returnedAt,r.returnedBy,r.returnNote):'-')+'</td><td>'+(r.key?esc(r.key):'-')+'</td><td>'+(r.key?stChip(r.keyStatus):'-')+'</td><td>'+(r.key&&r.keyStatus==='returned'?retCell(r.keyReturnedAt,r.keyReturnedBy,r.keyReturnNote):'-')+'</td><td class="act">'+rv+(syncUrl?'<button class="btn del sm" disabled title="'+esc(t('delHintCloud'))+'" aria-label="'+esc(t('delHintCloud'))+'">'+esc(t('del'))+'</button>':'<button class="btn del sm" data-del="'+esc(r.id)+'">'+esc(t('del'))+'</button>')+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
 function renderRecords(){
  var l=filteredRecs();$('#rCount').textContent=t('nRecords',l.length);
@@ -875,7 +913,8 @@ function renderRecords(){
   var g=l.filter(function(r){return r.dept===d});if(!g.length)return '';
   return '<div class="gh"><span class="chip '+d+'">'+d+'</span><span class="muted">'+esc(t('nGroup',g.length))+'</span></div><div class="card" style="padding:4px">'+tbl(g)+'</div>'}).join('');
 }
-['rDate','rQ'].forEach(function(id){$('#'+id).addEventListener('input',renderRecords)});
+['rDate','rQ'].forEach(function(id){$('#'+id).addEventListener('input',function(){if(id==='rDate')rState.dateTouched=true;renderRecords()})});
+$('#rShift').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;rState.shift=b.dataset.s;syncShiftUI();renderRecords()});
 $('#rAll').addEventListener('change',function(){$('#rDate').disabled=this.checked;renderRecords()});
 $('#rDept').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;rState.dept=b.dataset.d;$$('#rDept button').forEach(function(x){x.classList.toggle('on',x===b)});renderRecords()});
 $('#rStatus').addEventListener('change',renderRecords);
@@ -904,7 +943,7 @@ $('#rOut').addEventListener('click',function(e){
  if(!confirm(t('cDelRec')))return;
  var id=b.dataset.del;records=records.filter(function(r){return r.id!==id});saveRecords();renderRecords();refresh();toast(t('deleted'));
 });
-function rowArr(r){return [r.pda,r.name,r.key||'-',r.date,r.dept,r.lead,r.ts,stLabel(r.status),r.returnedAt||'',r.returnedBy||'',r.returnNote||'',r.key?stLabel(r.keyStatus):'-',r.key&&r.keyStatus==='returned'?(r.keyReturnedAt||''):'',r.key&&r.keyStatus==='returned'?(r.keyReturnedBy||''):'',r.packTable||'-']}
+function rowArr(r){return [r.pda,r.name,r.key||'-',r.date,r.dept,r.lead,r.ts,stLabel(r.status),r.returnedAt||'',r.returnedBy||'',r.returnNote||'',r.key?stLabel(r.keyStatus):'-',r.key&&r.keyStatus==='returned'?(r.keyReturnedAt||''):'',r.key&&r.keyStatus==='returned'?(r.keyReturnedBy||''):'',r.packTable||'-',shLabel(r)]}
 $('#btnCsv').onclick=function(){
  var l=filteredRecs();if(!l.length){toast(t('noExport'));return}
  var csv=[t('csvHead')].concat(l.map(rowArr)).map(function(a){return a.map(function(c){c=String(c);if(/^[=+\-@]/.test(c)&&c!=='-'&&!/^-?\d+$/.test(c))c="'"+c;return /[",\n\r]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\r\n');
@@ -920,8 +959,20 @@ $('#btnCopy').onclick=function(){
 };
 
 /* ---------- return (closed loop) ---------- */
-var rt={dept:'',sel:{},last:null,vis:[],msg:null,leadTouched:!!lsGet('pda.retLead','')};
-$('#tDate').value=today();
+var rt={dept:'',shift:'',dateTouched:false,shiftTouched:false,sel:{},last:null,vis:[],msg:null,leadTouched:!!lsGet('pda.retLead','')};
+// Default Return filters = CURRENT shift (device clock) and its shift date (at 02:00 that is yesterday's night shift).
+// Re-applied on tab switch only while the user has not touched the control; manual choices are never overridden.
+function applyShiftDefaults(){
+ var cur=shiftInfo({ts:nowStr()});
+ if(!rt.dateTouched)$('#tDate').value=cur.date;
+ if(!rt.shiftTouched)rt.shift=cur.shift;
+ if(!rState.dateTouched)$('#rDate').value=cur.date;
+ syncShiftUI();
+}
+function syncShiftUI(){
+ $$('#tShift button').forEach(function(b){b.classList.toggle('on',b.dataset.s===rt.shift)});
+ $$('#rShift button').forEach(function(b){b.classList.toggle('on',b.dataset.s===rState.shift)});
+}
 $('#tLead').value=lsGet('pda.retLead','')||lsGet('pda.lead','');
 $('#tLead').addEventListener('input',function(){rt.leadTouched=true;lsSet('pda.retLead',this.value)});
 function saveRecords(){lsSet('pda.records.v1',records);updateBadge();if(curTab==='return')renderReturn()}
@@ -945,7 +996,7 @@ function pruneSel(){Object.keys(rt.sel).forEach(function(k){var it=parseSel(k),r
 function retMatches(){
  var q=norm($('#tQ').value),all=$('#tAll').checked,d=$('#tDate').value;
  return records.filter(function(r){
-  if(!all&&r.date!==d)return false;if(rt.dept&&r.dept!==rt.dept)return false;
+  if(!shiftScope(r,all,d,rt.shift))return false;if(rt.dept&&r.dept!==rt.dept)return false;
   if(q&&norm(r.name).indexOf(q)<0&&norm(r.pda).indexOf(q)<0&&norm(r.key).indexOf(q)<0&&norm(r.staffId).indexOf(q)<0&&norm(r.packTable).indexOf(q)<0)return false;return true});
 }
 function partCell(r,part){
@@ -963,7 +1014,7 @@ function retRow(r){
  var full=!anyOut(r);
  var nm='<div class="rname">'+esc(r.name)+(r.staffId?'<span class="sid">'+esc(r.staffId)+'</span>':'')+'</div>';
  var undo=full?'<div style="margin-top:4px"><button class="btn sm" data-undo="'+esc(r.id)+'">'+esc(t('undoRet'))+'</button></div>':'';
- return '<div class="rrow2'+(full?' done':'')+'"><div class="c-name">'+nm+undo+'</div><div class="c-meta"><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span> <span class="rmeta">'+esc(r.date)+'</span></div>'+'<div class="pwrap">'+partCell(r,'pda')+(r.dept==='Pack'&&r.packTable?'<span class="chip ptchip">'+esc(t('ptChip',r.packTable))+'</span>':'')+'</div>'+partCell(r,'key')+'</div>';
+ return '<div class="rrow2'+(full?' done':'')+'"><div class="c-name">'+nm+undo+'</div><div class="c-meta"><span class="chip '+esc(r.dept)+'">'+esc(r.dept)+'</span> <span class="rmeta">'+esc(r.date)+'</span> '+shChip(r)+'</div>'+'<div class="pwrap">'+partCell(r,'pda')+(r.dept==='Pack'&&r.packTable?'<span class="chip ptchip">'+esc(t('ptChip',r.packTable))+'</span>':'')+'</div>'+partCell(r,'key')+'</div>';
 }
 function updateRetBar(){
  var c=countParts(stagedItems()),v=rt.vis.length;
@@ -999,7 +1050,8 @@ function renderReturn(){
  $('#retBanner').innerHTML=bn;
  updateRetWarn();updateBadge();updateRetBar();
 }
-['tDate','tQ'].forEach(function(id){$('#'+id).addEventListener('input',renderReturn)});
+['tDate','tQ'].forEach(function(id){$('#'+id).addEventListener('input',function(){if(id==='tDate')rt.dateTouched=true;renderReturn()})});
+$('#tShift').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;rt.shift=b.dataset.s;rt.shiftTouched=true;syncShiftUI();renderReturn()});
 $('#tAll').addEventListener('change',function(){$('#tDate').disabled=this.checked;renderReturn()});
 $('#tShowRet').addEventListener('change',renderReturn);
 $('#tDept').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;rt.dept=b.dataset.d;$$('#tDept button').forEach(function(x){x.classList.toggle('on',x===b)});renderReturn()});
@@ -1486,6 +1538,7 @@ $('#iBtn').onclick=function(){
 /* ---------- init ---------- */
 $$('#deptPills button').forEach(function(b){b.classList.toggle('on',b.dataset.d===dept)});
 applyStatic();
+applyShiftDefaults();
 updateBadge();
 renderRows();
 updateSyncUI();

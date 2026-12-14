@@ -32,6 +32,11 @@ PDA # 与可选的 key #（Pick）一起登记，但可以分开归还：在「�
 History: click the PDA #, Borrower, date or Pack table # headers to sort ascending / descending (numeric-aware); the status filter covers any-out, all-returned, PDA out/returned and key out/returned. Pack rows have an optional Pack table # (stored in the Records column pack_table, needs Apps Script API v3; with an older script it is kept on the device only).
 历史留痕：点击 PDA #、领取人、日期、打包桌号表头可升序 / 降序（数字感知）；状态筛选支持任一未还、全部已还、PDA 未还 / 已还、钥匙未还 / 已还。Pack 行可选填打包桌号（保存在 Records 的 pack_table 列，需 Apps Script API v3；旧脚本下只保存在本机）。
 
+## Day / Night shifts / 早班、夜班
+
+Shifts are derived from the issue time: Day 06:00–17:59, Night 18:00–05:59 next morning. A night shift belongs to the date it started (issued 02:00 counts as the previous day's night shift), and the date filter uses that shift start date. History and Return have a shift filter (All / Day / Night); Return defaults to the current shift by the device clock. CSV and Copy include a shift column.
+班次由发放时间推算：早班 06:00–17:59，夜班 18:00–次日 05:59。夜班归属开始那天（凌晨 02:00 发放算前一天的夜班），日期筛选按班次开始日计算。历史留痕和回收闭环都有班次筛选（全部 / 早班 / 夜班）；回收页默认按设备时间选当前班次。CSV 和复制结果末尾带班次列。
+
 ## Files
 
 - `index.html` — the whole app (no build step).
