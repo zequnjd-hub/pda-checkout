@@ -25,7 +25,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .lbl i{font-style:normal;font-weight:400;opacity:.8}
 input[type=text],input[type=date],input[type=search],input:not([type]),textarea,select{width:100%;border:1px solid var(--bd);border-radius:8px;padding:9px 10px;background:#fff;outline:none;min-height:40px}
 input:focus,textarea:focus,select:focus{border-color:var(--pr);box-shadow:0 0 0 3px rgba(51,112,255,.15)}
-.topgrid{display:grid;grid-template-columns:200px 1fr 220px;gap:14px;align-items:end}
+.topgrid{display:grid;grid-template-columns:170px minmax(150px,200px) 1fr 200px;gap:14px;align-items:end}
 .pills{display:flex;gap:8px}
 .pills button{flex:1;min-height:44px;border:1px solid var(--bd);background:#fff;border-radius:999px;font-weight:700;font-size:15px;cursor:pointer}
 .pills button.on{background:var(--pr);border-color:var(--pr);color:#fff}
@@ -45,7 +45,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--pr);box-shadow:0 0 0 
 .row .cell{position:relative;min-width:0}
 .row .mlabel{display:none}
 .row .msg{font-size:11.5px;margin-top:3px;line-height:1.3}
-.row .msg.w{color:var(--am)}.row .msg.e{color:var(--rd)}
+.row .msg.w{color:var(--am)}.row .msg.e{color:var(--rd)}.row .msg.i{color:#1d6fd8}
 .row .clr{padding-top:6px}
 .row input.w{border-color:var(--amb);background:var(--aml)}
 .row input.e{border-color:var(--rdb);background:var(--rdl)}
@@ -226,6 +226,7 @@ th{font-size:12px;color:var(--mu);background:#fafbfc;font-weight:600}
  <div id="packHint" class="hide" style="font-size:13px;color:var(--mu);margin:-2px 0 8px;font-weight:600"></div>
  <div class="card"><div class="topgrid">
   <div><label class="lbl" for="fDate"><span data-i18n="lDate"></span> <i data-i18n="once"></i></label><input type="date" id="fDate"></div>
+  <div class="shiftsel"><span class="lbl" data-i18n="shLbl"></span><div class="pills" id="issShift"><button data-s="day" data-i18n="shDay"></button><button data-s="night" data-i18n="shNight"></button></div></div>
   <div class="dept"><span class="lbl"><span data-i18n="lDept"></span> <i data-i18n="once"></i></span>
    <div class="pills" id="deptPills"><button data-d="Pick">Pick</button><button data-d="Pack">Pack</button><button data-d="Ship">Ship</button></div></div>
   <div><label class="lbl" for="fLead" data-i18n="lLead"></label><input type="text" id="fLead" data-i18n-ph="phLead" autocomplete="off"></div>
@@ -445,7 +446,10 @@ function shiftInfo(r){
  var ts=r&&r.ts!=null?String(r.ts):'',m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(ts.trim());
  if(m){var y=+m[1],mo=+m[2],d=+m[3],h=+m[4],mi=+m[5];
   if(mo>=1&&mo<=12&&d>=1&&d<=31&&h<=23&&mi<=59){
-   var cal=m[1]+'-'+m[2]+'-'+m[3];
+   var cal=m[1]+'-'+m[2]+'-'+m[3],tail=ts.trim().slice(m[0].length);
+   // explicit shift marker (' [早班]' / ' [夜班]') appended when a batch was entered outside its shift's clock hours
+   if(/\[夜班\]/.test(tail))return {shift:'night',date:h>=6?cal:prevDate(y,mo,d)};
+   if(/\[早班\]/.test(tail))return {shift:'day',date:cal};
    if(h>=18)return {shift:'night',date:cal};
    if(h<6)return {shift:'night',date:prevDate(y,mo,d)};
    return {shift:'day',date:cal};
@@ -453,6 +457,7 @@ function shiftInfo(r){
  var fd=r&&r.date!=null?String(r.date).trim():'';
  return {shift:'day',date:/^\d{4}-\d{2}-\d{2}/.test(fd)?fd.slice(0,10):fd};
 }
+function clockShift(h){return h>=6&&h<18?'day':'night'}
 function shiftOf(r){return shiftInfo(r).shift}
 function shiftDateOf(r){return shiftInfo(r).date}
 // date + shift filter used by History and Return. sf: ''=all | 'day' | 'night'
@@ -468,7 +473,7 @@ var I={
 zh:{
 
  shLbl:'班次',shDay:'早班',shNight:'夜班',shiftHint:'日期按班次开始日计算：夜班跨到次日凌晨仍算开始那天',
- lPackT:'打包桌号',packHint:'打包：桌号或 PDA # 至少填一个',phPackT:'桌号或PDA#至少填一个',phPdaPack:'PDA #（有桌号可空）',stNoRet:'无需回收',fNoRet:'无需回收',eHalfPack:'打包：第 {0} 行需要填写 桌号 或 PDA #。',ptChip:'桌 {0}',dPtBatch:'本批打包桌号重复',dPtDay:'该日桌号已被使用：PDA #{0}（{1}）',
+ lPackT:'打包桌号',packHint:'打包：桌号或 PDA # 至少填一个',phPackT:'桌号或PDA#至少填一个',phPdaPack:'PDA #（有桌号可空）',stNoRet:'无需回收',fNoRet:'无需回收',eHalfPack:'打包：第 {0} 行需要填写 桌号 或 PDA #。',ptChip:'桌 {0}',dPtBatch:'本批打包桌号重复',dPtDay:'本班次桌号已被使用：PDA #{0}（{1}）',
  ptV3Warn:'云端脚本需更新到 v3 才能把打包桌号保存到 Google Sheet（目前桌号只保存在本机）',
  fAll:'全部',fAny:'任一未还',fAllRet:'全部已还',fPdaOut:'PDA未还',fPdaRet:'PDA已还',fKeyOut:'钥匙未还',fKeyRet:'钥匙已还',sortHint:'点击排序',
  title:'设备与工位登记',brand:'设备与工位登记',brandSub:'数据仅保存在本机浏览器',
@@ -495,7 +500,7 @@ zh:{
  importBtn:'导入',replaceAll:'默认选择「覆盖」',
  submitAll:'一次提交全部',cntFilled:'已填 {0} 组',halfN:'⛔ {0} 行未填完整',dupN:'⚠ {0} 组疑似重复',allGood:'检查无误，可提交',
  offList:'(名单外 · 手填)',ddNone:'无匹配 — 将按手填姓名保存',ddNoneQ:'无匹配 — 将按手填姓名保存：「{0}」',ddUsed:'已选 · ',
- dPdaBatch:'本批重复 PDA #{0}',dPdaDay:'该日已发放：{0}（{1}）',dNameBatch:'本批同一人出现多次',dNameDay:'该日已领取 PDA #{0}（{1}）',dKeyBatch:'本批 key # 重复',dKeyDay:'该日已记录 key # （PDA #{0}）',
+ dPdaBatch:'本批重复 PDA #{0}',dPdaReassign:'原由 {0} 领用（{1}），提交时将自动关闭原记录',dPdaSelf:'该员工已领用 PDA #{1} 且未归还，请确认是否重复登记',dNameHas:'该员工已有未还 PDA #{0}，将保留两条记录',cSame:'发现 {0} 组疑似重复登记：\n\n{1}\n\n仍然提交？',eDupPdaT:'⛔ 本批 PDA # 重复',eDupPdaB:'同一批内不能有相同的 PDA #：{0}。请修改后再提交。',reassignBy:'转交 → {0}（{1}）',okClosed:'自动关闭原 PDA 记录 {0} 条',closeFailT:'⚠ 新记录已提交，但原记录未能自动关闭',closeFailB:'请到「归还」页手动归还这些 PDA：{0}。（{1}）',closeOldScript:'云端脚本版本过旧，无法自动关闭',dPdaDay:'该日已发放：{0}（{1}）',dNameBatch:'同一人多台 PDA',dNameDay:'该日已领取 PDA #{0}（{1}）',dKeyBatch:'本批 key # 重复',dKeyDay:'本班次该 key # 仍未归还（PDA #{0}）',
  eDate:'请选择日期',eDateB:'日期不能为空。',eLead:'请填写发放人 / Lead',eLeadB:'留痕需要记录发放人。',
  eHalf:'有 {0} 行未填完整，无法提交',eHalfB:'第 {0} 行：每行必须同时填写「领取人」和「PDA #」（整行留空会被忽略）。打包部门可用「桌号」代替 PDA #。',
  eNone:'没有可提交的记录',eNoneB:'请至少填写一组 领取人 + PDA #（打包可用桌号）。',
@@ -535,7 +540,7 @@ zh:{
 en:{
 
  shLbl:'Shift',shDay:'Day',shNight:'Night',shiftHint:'Date = shift start date: a night shift running past midnight belongs to the day it started',
- lPackT:'Pack table #',packHint:'Pack: fill at least a table # or a PDA #',phPackT:'Table # or PDA # — at least one',phPdaPack:'PDA # (optional if table filled)',stNoRet:'No return needed',fNoRet:'No return needed',eHalfPack:'Pack: row {0} needs a table # or a PDA #.',ptChip:'Table {0}',dPtBatch:'Duplicate pack table # in this batch',dPtDay:'Table already in use that day: PDA #{0} ({1})',
+ lPackT:'Pack table #',packHint:'Pack: fill at least a table # or a PDA #',phPackT:'Table # or PDA # — at least one',phPdaPack:'PDA # (optional if table filled)',stNoRet:'No return needed',fNoRet:'No return needed',eHalfPack:'Pack: row {0} needs a table # or a PDA #.',ptChip:'Table {0}',dPtBatch:'Duplicate pack table # in this batch',dPtDay:'Table already in use this shift: PDA #{0} ({1})',
  ptV3Warn:'Cloud script needs v3 to save pack table # to Google Sheets (currently kept on this device only)',
  fAll:'All',fAny:'Any out',fAllRet:'All returned',fPdaOut:'PDA out',fPdaRet:'PDA returned',fKeyOut:'Key out',fKeyRet:'Key returned',sortHint:'Click to sort',
  title:'Equipment & Station Log',brand:'Equipment & Station Log',brandSub:'Data stays in this browser only',
@@ -562,7 +567,7 @@ en:{
  importBtn:'Import',replaceAll:'Default to "Replace all"',
  submitAll:'Submit All',cntFilled:'{0} filled',halfN:'⛔ {0} incomplete row(s)',dupN:'⚠ {0} possible duplicate(s)',allGood:'All good, ready to submit',
  offList:'(Not in list · typed)',ddNone:'No match — will be saved as typed',ddNoneQ:'No match — will be saved as typed: "{0}"',ddUsed:'Selected · ',
- dPdaBatch:'Duplicate PDA #{0} in this batch',dPdaDay:'Already issued that day: {0} ({1})',dNameBatch:'Same person appears more than once in this batch',dNameDay:'Already borrowed PDA #{0} that day ({1})',dKeyBatch:'Duplicate key # in this batch',dKeyDay:'key # already recorded that day (PDA #{0})',
+ dPdaBatch:'Duplicate PDA #{0} in this batch',dPdaReassign:'Currently out with {0} ({1}) — will auto-close on submit',dPdaSelf:'{0} already holds PDA #{1} (not returned) — check this is not a duplicate entry',dNameHas:'Already has unreturned PDA #{0} — both records will be kept',cSame:'{0} possible duplicate entr(ies):\n\n{1}\n\nSubmit anyway?',eDupPdaT:'⛔ Duplicate PDA # in this batch',eDupPdaB:'A PDA # can only appear once per batch: {0}. Fix and submit again.',reassignBy:'Reassigned → {0} ({1})',okClosed:'{0} previous PDA record(s) auto-closed',closeFailT:'⚠ New records saved, but the previous record(s) could not be closed automatically',closeFailB:'Please return these PDAs on the Return tab: {0}. ({1})',closeOldScript:'cloud script too old to auto-close',dPdaDay:'Already issued that day: {0} ({1})',dNameBatch:'Same person, multiple PDAs in this batch',dNameDay:'Already borrowed PDA #{0} that day ({1})',dKeyBatch:'Duplicate key # in this batch',dKeyDay:'key # still out this shift (PDA #{0})',
  eDate:'Please select a date',eDateB:'Date cannot be empty.',eLead:'Please enter the Lead',eLeadB:'The record needs to show who issued it.',
  eHalf:'{0} incomplete row(s) — cannot submit',eHalfB:'Row {0}: each row needs both a Borrower and a PDA # (fully empty rows are ignored). Pack may use a table # instead of a PDA #.',
  eNone:'Nothing to submit',eNoneB:'Fill in at least one Borrower + PDA # pair (Pack: a table # works too).',
@@ -792,33 +797,66 @@ dd.addEventListener('click',function(e){var it=e.target.closest('.it');if(!it)re
 window.addEventListener('resize',posDD);window.addEventListener('scroll',posDD,true);
 
 /* ---------- validation / dups ---------- */
+var issShiftPick=null; // manual choice, this page session only (re-defaults by clock on reload)
+function batchShift(){
+ var now=new Date(),h=now.getHours(),cs=clockShift(h),sh=issShiftPick||cs,fd=$('#fDate').value||today(),sd=fd;
+ if(sh==='night'&&h<6&&fd===today()){var y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();sd=prevDate(y,m,d)}
+ return {shift:sh,date:sd,marker:sh!==cs?(sh==='night'?' [夜班]':' [早班]'):''};
+}
+$('#issShift').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;issShiftPick=b.dataset.s;refresh()});
+function samePerson(a,b){
+ if(a.staffId&&b.staffId)return a.staffId===b.staffId;
+ return norm(a.name)===norm(b.name);
+}
+function pdaOut(x){return hasPda(x)&&x.status==='out'}
+function shiftTxt(x){var i=shiftInfo(x);return i.date+' '+t(i.shift==='night'?'shNight':'shDay')}
+// still-out PDA records held by someone else under PDA # p (excluding the batch's own, possibly already-sent, ids)
+function otherHolders(p,r,own){return records.filter(function(x){return !own[x.id]&&pdaOut(x)&&String(x.pda).trim()===p&&!samePerson(x,{name:r.name,staffId:r.sid||r.staffId||''})})}
 function analyze(){
- var date=$('#fDate').value,pick=dept==='Pick',pack=dept==='Pack';
- var saved=records.filter(function(x){return x.date===date});
- var sp={},sn={},sk={};var spt={};
- saved.forEach(function(x){if(hasPda(x))sp[String(x.pda).trim()]=x;sn[norm(x.name)]=x;if(x.key)sk[norm(x.key)]=x;if(x.dept==='Pack'&&x.packTable&&x.status==='out')spt[norm(x.packTable)]=x});
+ var pick=dept==='Pick',pack=dept==='Pack',bs=batchShift();
+ var own={};rows.forEach(function(r){if(r.rid)own[r.rid]=1});
+ var saved=records.filter(function(x){if(own[x.id])return false;var i=shiftInfo(x);return i.date===bs.date&&i.shift===bs.shift});
+ var sk={},spt={};
+ saved.forEach(function(x){if(x.key&&x.keyStatus==='out')sk[norm(x.key)]=x;if(x.dept==='Pack'&&x.packTable&&x.status==='out')spt[norm(x.packTable)]=x});
  var cp={},cn={},ck={},cpt={};
- rows.forEach(function(r){if(String(r.pda).trim())cp[r.pda]=(cp[r.pda]||0)+1;if(r.name.trim())cn[norm(r.name)]=(cn[norm(r.name)]||0)+1;if(pick&&r.key.trim())ck[norm(r.key)]=(ck[norm(r.key)]||0)+1;if(pack&&norm(r.pt))cpt[norm(r.pt)]=(cpt[norm(r.pt)]||0)+1});
+ rows.forEach(function(r){if(String(r.pda).trim())cp[String(r.pda).trim()]=(cp[String(r.pda).trim()]||0)+1;if(r.name.trim())cn[norm(r.name)]=(cn[norm(r.name)]||0)+1;if(pick&&r.key.trim())ck[norm(r.key)]=(ck[norm(r.key)]||0)+1;if(pack&&norm(r.pt))cpt[norm(r.pt)]=(cpt[norm(r.pt)]||0)+1});
  return rows.map(function(r){
-  var o={pda:null,name:null,key:null,pt:null,half:false,needId:false,hard:false};
-  var p=String(r.pda).trim(),n=norm(r.name),k=norm(r.key),pt=norm(r.pt);
-  if(p){if(cp[p]>1){o.pda={l:'e',t:t('dPdaBatch',p)};o.hard=true}else if(sp[p]){o.pda={l:'w',t:t('dPdaDay',sp[p].name,sp[p].dept)};o.hard=true}}
-  if(n){if(cn[n]>1){o.name={l:'e',t:t('dNameBatch')};o.hard=true}else if(sn[n]){o.name={l:'w',t:t('dNameDay',sn[n].pda||sn[n].packTable||'-',sn[n].dept)};o.hard=true}}
-  if(pick&&k){if(ck[k]>1)o.key={l:'e',t:t('dKeyBatch')};else if(sk[k])o.key={l:'w',t:t('dKeyDay',sk[k].pda)}}
+  var o={pda:null,name:null,key:null,pt:null,half:false,needId:false,hard:false,block:false,confirm:false};
+  var p=String(r.pda).trim(),n=norm(r.name),k=norm(r.key),pt=norm(r.pt),me={name:r.name,staffId:r.sid||''};
+  if(p){
+   if(cp[p]>1){o.pda={l:'e',t:t('dPdaBatch',p)};o.block=true}
+   else{
+    var mine=records.filter(function(x){return !own[x.id]&&pdaOut(x)&&String(x.pda).trim()===p&&samePerson(x,me)});
+    var oth=otherHolders(p,r,own),msgs=[];
+    if(n&&mine.length){msgs.push(t('dPdaSelf',r.name.trim(),p));o.confirm=true}
+    if(oth.length)msgs.push(t('dPdaReassign',oth.map(function(x){return x.name}).filter(function(v,i,a){return a.indexOf(v)===i}).join(', '),oth.map(shiftTxt).join(' / ')));
+    if(msgs.length)o.pda={l:o.confirm?'w':'i',t:msgs.join('; ')};
+   }
+  }
+  if(n){
+   if(cn[n]>1)o.name={l:'i',t:t('dNameBatch')};
+   else if(p){
+    var has=records.filter(function(x){return !own[x.id]&&pdaOut(x)&&String(x.pda).trim()!==p&&samePerson(x,me)});
+    if(has.length)o.name={l:'i',t:t('dNameHas',has.map(function(x){return String(x.pda).trim()}).filter(function(v,i,a){return a.indexOf(v)===i}).join(', '))};
+   }
+  }
+  if(pick&&k){if(ck[k]>1)o.key={l:'e',t:t('dKeyBatch')};else if(sk[k])o.key={l:'w',t:t('dKeyDay',sk[k].pda||'-')}}
   if(pack&&pt){if(cpt[pt]>1)o.pt={l:'w',t:t('dPtBatch')};else if(spt[pt])o.pt={l:'w',t:t('dPtDay',spt[pt].pda||'-',spt[pt].name)}}
+  o.hard=o.block||o.confirm;
   if(touched(r)&&!filled(r)){o.half=true;if(pack&&n&&!p&&!pt)o.needId=true}
   return o;
  });
 }
 function refresh(){
  var a=analyze();var n=0,half=0,dups=0;
+ $$('#issShift button').forEach(function(b){b.classList.toggle('on',b.dataset.s===batchShift().shift)});
  rows.forEach(function(r,i){
   var d=rowEl(i);if(!d)return;var o=a[i];
   if(filled(r))n++;if(o.half)half++;if(o.hard&&filled(r))dups++;
   d.classList.toggle('half',o.half);
   var nm=$('.in-name',d),pd=$('.in-pda',d),ky=$('.in-key',d),pq=$('.in-pt',d);
   function setm(inp,sel,m,miss){inp.classList.remove('w','e');var el=$(sel,d);
-   if(m){inp.classList.add(m.l);el.className='msg '+m.l+' '+sel.slice(1);el.textContent=(m.l==='e'?'⛔ ':'⚠ ')+m.t}else{el.className='msg '+sel.slice(1);el.textContent=''}
+   if(m){inp.classList.add(m.l);el.className='msg '+m.l+' '+sel.slice(1);el.textContent=(m.l==='e'?'⛔ ':m.l==='i'?'ℹ ':'⚠ ')+m.t}else{el.className='msg '+sel.slice(1);el.textContent=''}
    inp.classList.toggle('miss',!!miss&&!m)}
   setm(nm,'.m-name',o.name,o.half&&!r.name.trim());
   setm(pd,'.m-pda',o.pda,o.half&&!String(r.pda).trim()&&!(dept==='Pack'&&r.pt.trim()));
@@ -861,27 +899,62 @@ $('#submit').addEventListener('click',function(){
   banner('err',function(){var b=[];needId.forEach(function(n){b.push(t('eHalfPack',n))});if(other.length)b.push(t('eHalfB',other.join(sep)));return [t('eHalf',halfRows.length),b.join(' ')]});
   var f=rowEl(halfRows[0]-1);if(f)f.scrollIntoView({block:'center',behavior:'smooth'});return}
  if(!ok.length){banner('err',function(){return [t('eNone'),t('eNoneB')]});return}
- var dupRows=ok.filter(function(i){return a[i].hard});
+ var blockRows=ok.filter(function(i){return a[i].block});
+ if(blockRows.length){
+  var sepB=lang==='zh'?'、':', ',pl=blockRows.map(function(i){return t('rowN',i+1)+' (PDA #'+String(rows[i].pda).trim()+')'}).join(sepB);
+  banner('err',function(){return [t('eDupPdaT'),t('eDupPdaB',pl)]});
+  var fb=rowEl(blockRows[0]);if(fb)fb.scrollIntoView({block:'center',behavior:'smooth'});return}
+ var dupRows=ok.filter(function(i){return a[i].confirm});
  if(dupRows.length){
-  var lines=dupRows.slice(0,8).map(function(i){var o=a[i];return t('rowN',i+1)+' '+rows[i].name+' / '+(String(rows[i].pda).trim()?'PDA '+rows[i].pda:t('lPackT')+' '+rows[i].pt)+'：'+[o.pda&&o.pda.t,o.name&&o.name.t].filter(Boolean).join('; ')}).join('\n');
-  if(!confirm(t('cDup',dupRows.length,lines+(dupRows.length>8?'\n…':''))))return;
+  var lines=dupRows.slice(0,8).map(function(i){return t('rowN',i+1)+' '+rows[i].name+' / PDA #'+String(rows[i].pda).trim()+'：'+a[i].pda.t}).join('\n');
+  if(!confirm(t('cSame',dupRows.length,lines+(dupRows.length>8?'\n…':''))))return;
  }
  if(sy.submitting)return;
- var ts=nowStr(),pick=dept==='Pick',dp=dept;
+ var bs=batchShift(),ts=nowStr()+bs.marker,tsNow=nowStr(),pick=dept==='Pick',dp=dept;
  var recs=ok.map(function(i){var r=rows[i];if(!r.rid)r.rid=genId();
   return {id:r.rid,pda:String(r.pda).trim(),name:r.name.trim(),staffId:r.sid||'',key:pick?r.key.trim():'',date:date,dept:dp,lead:lead,ts:ts,status:'out',returnedAt:null,returnedAtISO:null,returnedBy:'',returnNote:'',keyStatus:(pick&&r.key.trim())?'out':'',keyReturnedAt:null,keyReturnedBy:'',keyReturnNote:'',packTable:dp==='Pack'?r.pt.trim():''}});
+ var ownIds={};recs.forEach(function(x){ownIds[x.id]=1});
+ // previous holders (other people) whose PDA # is being reassigned: close only their PDA part
+ var closeMap={},closeList=[];
+ recs.forEach(function(nr){if(!hasPda(nr))return;var p=String(nr.pda).trim();
+  records.forEach(function(x){if(ownIds[x.id]||closeMap[x.id]||!pdaOut(x)||String(x.pda).trim()!==p||samePerson(x,nr))return;
+   var by=t('reassignBy',nr.name,lead);closeMap[x.id]=1;closeList.push({id:x.id,pda:p,by:by})})});
  var keys=pick?ok.filter(function(i){return rows[i].key.trim()}).length:0,nOk=ok.length,nDup=dupRows.length;
- function done(cloud){
-  recs.forEach(function(x){records.push(x)});saveRecords();
-  banner('ok',function(){
+ function closeLocal(list){
+  var iso=new Date().toISOString(),n=0;
+  list.forEach(function(c){var r=recById(c.id);if(r&&pdaOut(r)){setPart(r,'pda',true,{ts:tsNow,iso:iso,by:c.by,note:''});n++}});
+  saveRecords();return n;
+ }
+ function done(cloud,closed,failMsg){
+  recs.forEach(function(x){records.push(x)});
+  if(!cloud)closed=closeLocal(closeList);
+  saveRecords();
+  banner(failMsg?'warn':'ok',function(){
+   if(failMsg)return [t('closeFailT'),t('closeFailB',closeList.map(function(c){return '#'+c.pda}).join(', '),failMsg)];
    var parts=[t('okDate',date),t('okDept',dp),t('okLead',lead),ts];
+   if(closed)parts.push(t('okClosed',closed));
    if(pick)parts.push(t('okKeys',keys));if(nDup)parts.push(t('okDup',nDup));if(cloud)parts.push(t('okCloud'));
    return [t('okT',nOk),parts.join(' · ')+(lang==='zh'?'。':'. ')+t('okEnd')]});
   rows=[];ensureRows(10);renderRows();window.scrollTo(0,0);
  }
  if(!syncUrl){done(false);return}
  setSubmitting(true);
- cloudWrite({action:'issue',records:recs.map(toRow)}).then(function(){setSubmitting(false);done(true)},function(e){
+ cloudWrite({action:'issue',records:recs.map(toRow)}).then(function(){
+  if(!closeList.length){setSubmitting(false);done(true,0);return}
+  if(!cloudV2){setSubmitting(false);done(true,0,t('closeOldScript'));return}
+  var byG={},order=[];closeList.forEach(function(c){if(!byG[c.by]){byG[c.by]=[];order.push(c.by)}byG[c.by].push(c.id)});
+  var okIds=[],failE=null,pp=Promise.resolve();
+  order.forEach(function(by){pp=pp.then(function(){
+   return cloudWrite({action:'return',ids:byG[by],parts:['pda'],returned_at:tsNow,returned_by:by}).then(function(){okIds=okIds.concat(byG[by])},function(e){failE=failE||e})})});
+  pp.then(function(){
+   setSubmitting(false);
+   var iso=new Date().toISOString();
+   closeList.forEach(function(c){if(okIds.indexOf(c.id)<0)return;var r=recById(c.id);if(r&&pdaOut(r))setPart(r,'pda',true,{ts:tsNow,iso:iso,by:c.by,note:''})});
+   var bad=closeList.filter(function(c){return okIds.indexOf(c.id)<0}),nClosed=okIds.length;
+   closeList=bad;done(true,nClosed,bad.length?errText(failE):'');
+   refreshCloud(true);
+  });
+ },function(e){
   setSubmitting(false);var m=errText(e);
   banner('err',function(){return [t('subFailT'),t('subFailB',m)]});
   toast(t('subFailT')+' — '+t('subFailB',m),8000);window.scrollTo(0,0);

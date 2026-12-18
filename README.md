@@ -54,3 +54,13 @@ For Pack, each row needs a name plus at least one of Pack table # or PDA #. A Pa
 - Safety: an empty result, an error, or a list under 30% of the current size never changes the Staff sheet. Password/work-account columns are never read.
 - Optional Script Properties: `OBP_EMAIL`, `OBP_PASSWORD` (sign in instead of the public key), `OBP_EXCLUDE_POSITIONS` (default `JDL`), `OBP_SUPABASE_URL`, `OBP_ANON_KEY`. Credentials live only in Script Properties, never in this repo.
 - The button is disabled until the backend is redeployed as v4 (Deploy → Manage deployments → Edit → New version).
+
+
+## 白夜班分开查重 · PDA 转交 · 同人第二台 PDA (frontend only, works with backend v4)
+
+- 领取页新增「班次」切换（早班/夜班，按当前时间自动选择）。重复检查只看同一班次（同一班次日期 + 早/夜班）且尚未归还的 key / 打包桌号；已归还的、另一班次的不再报重复。若手动选的班次与当前时间不符，提交时间后会标注 [早班] / [夜班]，历史记录按此归类。
+- Issue tab has a Day/Night shift toggle (defaults by clock). Duplicate checks only look at the same shift (same shift date + Day/Night) and only at items still out.
+- PDA # 仍在别人手上：不再阻止提交，行内提示「原由 X 领用，提交时将自动关闭原记录」；提交后原记录的 PDA 部分自动标记为已归还，回收人写「转交 → 新人（发放人）」，原持有人的 key 不受影响。同一批内 PDA # 重复仍会阻止提交。
+- Reassigning a PDA to someone else auto-closes only the PDA part of the previous holder's record, using the existing v4 return action with parts ['pda']; no redeploy needed.
+- 同一人再领一台不同的 PDA：提示「该员工已有未还 PDA #x，将保留两条记录」，两条记录分别保留、可分别归还。同一人重复登记同一台未还 PDA 时会提示确认。
+- Issuing the same person a different PDA keeps both records; re-entering the exact same unreturned PDA for the same person asks for confirmation.
